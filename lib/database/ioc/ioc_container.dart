@@ -1,11 +1,13 @@
 import 'package:get_it/get_it.dart';
 
+import '../../services/dummy_data_service.dart';
 import '../service/user_database_service.dart';
 
-final get = GetIt.instance;
-
 class IocContainer {
+  static final getIt = GetIt.instance;
+
   static void initialize() {
-    get.registerSingleton(UserDatabaseService());
+    getIt.registerSingleton(UserDatabaseService());
+    getIt.registerSingleton(DummyDataService());
   }
 }

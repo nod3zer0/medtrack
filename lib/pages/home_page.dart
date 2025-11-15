@@ -7,7 +7,7 @@ import '../database/ioc/ioc_container.dart';
 class HomePage extends StatelessWidget {
   HomePage({super.key});
 
-  final UserDatabaseService _userService = get<UserDatabaseService>();
+  final UserDatabaseService _userService = IocContainer.getIt<UserDatabaseService>();
 
   @override
   Widget build(BuildContext context) {

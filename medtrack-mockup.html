@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedTrack Mockup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .phone {
+            width: 375px;
+            height: 812px;
+            background: #fff;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 30px;
+            background: #000;
+            border-radius: 0 0 20px 20px;
+            z-index: 100;
+        }
+        
+        .screen {
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            padding-top: 40px;
+        }
+        
+        .screen.active {
+            display: flex;
+        }
+        
+        .header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .card h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .card p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        
+        .dose-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+        
+        .dose-status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .dose-status.taken {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .dose-status.missed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 8px;
+            color: #999;
+            transition: color 0.3s;
+        }
+        
+        .nav-item.active {
+            color: #667eea;
+        }
+        
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+        }
+        
+        .nav-item span {
+            font-size: 11px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .stat-card h2 {
+            font-size: 48px;
+            margin-bottom: 8px;
+        }
+        
+        .stat-card p {
+            opacity: 0.9;
+        }
+        
+        .time-picker {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .time-input {
+            flex: 1;
+        }
+        
+        .nfc-card {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .nfc-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .history-date {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+        }
+        
+        .tab-switch {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone">
+        <div class="notch"></div>
+        
+        <!-- 1. Login Screen -->
+        <div class="screen active" id="login">
+            <div class="content" style="display: flex; flex-direction: column; justify-content: center; background: white;">
+                <div class="logo">
+                    <div class="logo-icon">💊</div>
+                    <h1 style="color: #667eea; font-size: 32px;">MedTrack</h1>
+                    <p style="color: #999;">Nikdy nezapomeňte na léky</p>
+                </div>
+                
+                <div style="padding: 0 20px;">
+                    <div class="tab-switch">
+                        <button class="tab-btn active" onclick="showTab('login-form')">Přihlášení</button>
+                        <button class="tab-btn" onclick="showTab('register-form')">Registrace</button>
+                    </div>
+                    
+                    <div id="login-form">
+                        <div class="input-group">
+                            <label>Email</label>
+                            <input type="email" placeholder="vas@email.cz">
+                        </div>
+                        <div class="input-group">
+                            <label>Heslo</label>
+                            <input type="password" placeholder="••••••••">
+                        </div>
+                        <button class="btn-primary" onclick="showScreen('home')">Přihlásit se</button>
+                        <p style="text-align: center; margin-top: 16px; color: #999; font-size: 14px;">
+                            Zapomněli jste heslo?
+                        </p>
+                    </div>
+                    
+                    <div id="register-form" style="display: none;">
+                        <div class="input-group">
+                            <label>Jméno</label>
+                            <input type="text" placeholder="Vaše jméno">
+                        </div>
+                        <div class="input-group">
+                            <label>Email</label>
+                            <input type="email" placeholder="vas@email.cz">
+                        </div>
+                        <div class="input-group">
+                            <label>Heslo</label>
+                            <input type="password" placeholder="••••••••">
+                        </div>
+                        <div class="input-group">
+                            <label>Potvrdit heslo</label>
+                            <input type="password" placeholder="••••••••">
+                        </div>
+                        <button class="btn-primary" onclick="showScreen('home')">Registrovat se</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 2. Home Screen -->
+        <div class="screen" id="home">
+            <div class="header">
+                <h1>Dnes</h1>
+                <p>Středa, 12. listopadu 2025</p>
+            </div>
+            <div class="content">
+                <div class="stat-card">
+                    <h2>75%</h2>
+                    <p>Dnes splněno (3 z 4 dávek)</p>
+                </div>
+                
+                <h2 style="margin-bottom: 16px; color: #333;">Dnešní dávky</h2>
+                
+                <div class="card">
+                    <h3>Aspirin 100mg</h3>
+                    <p>Dávka: 1 tableta</p>
+                    <p>Čas: 08:00</p>
+                    <span class="dose-status taken">✓ Užito 08:15</span>
+                </div>
+                
+                <div class="card">
+                    <h3>Vitamin D3</h3>
+                    <p>Dávka: 1 kapslе</p>
+                    <p>Čas: 12:00</p>
+                    <span class="dose-status taken">✓ Užito 12:05</span>
+                </div>
+                
+                <div class="card">
+                    <h3>Omega-3</h3>
+                    <p>Dávka: 2 kapsle</p>
+                    <p>Čas: 18:00</p>
+                    <span class="dose-status pending">⏳ Čeká</span>
+                    <button class="btn-primary" style="margin-top: 12px;">Označit jako užito</button>
+                </div>
+                
+                <div class="card">
+                    <h3>Magnesium</h3>
+                    <p>Dávka: 1 tableta</p>
+                    <p>Čas: 21:00</p>
+                    <span class="dose-status pending">⏳ Čeká</span>
+                </div>
+                
+                <div style="height: 80px;"></div>
+            </div>
+            <div class="bottom-nav">
+                <div class="nav-item active" onclick="showScreen('home')">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                    <span>Domů</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('medications')">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M4.22 11.29l7.07-7.07c.78-.78 2.05-.78 2.83 0l4.66 4.66c.78.78.78 2.05 0 2.83l-7.07 7.07c-.78.78-2.05.78-2.83 0L4.22 14.12c-.78-.78-.78-2.05 0-2.83zm8.49-5.66l-5.66 5.66 4.24 4.24 5.66-5.66-4.24-4.24z"/></svg>
+                    <span>Léky</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('history')">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+                    <span>Historie</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('profile')">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    <span>Profil</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 3. Medications List -->
+        <div class="screen" id="medications">
+            <div class="header">
+                <h1>Moje léky</h1>
+                <p>Spravujte své léky</p>
+            </div>
+            <div class="content">
+                <button class="btn-primary" onclick="showScreen('add-medication')">+ Přidat nový lék</button>
+                
+                <h3 style="margin: 20px 0 12px; color: #333;">Aktivní léky</h3>
+                
+                <div class="card" onclick="showScreen('medication-detail')">
+                    <h3>Aspirin 100mg</h3>
+                    <p>1 tableta denně v 08:00</p>
+                    <p style="color: #667eea; font-weight: 600; margin-top: 8px;">→ Zobrazit detail</p>
+                </div>
+                
+                <div class="card">
+                    <h3>Vitamin D3</h3>
+                    <p>1 kapsle denně v 12:00</p>
+                    <p style="color: #667eea; font-weight: 600; margin-top: 8px;">→ Zobrazit detail</p>
+                </div>
+                
+                <div class="card">
+                    <h3>Omega-3</h3>
+                    <p>2 kapsle denně v 18:00</p>
+                    <p style="color: #667eea; font-weight: 600; margin-top: 8px;">→ Zobrazit detail</p>
+                </div>
+                
+                <div class="card">
+                    <h3>Magnesium</h3>
+                    <p>1 tableta denně v 21:00</p>
+                    <p style="color: #667eea; font-weight: 600; margin-top: 8px;">→ Zobrazit detail</p>
+                </div>
+                
+                <div style="height: 80px;"></div>
+            </div>
+            <div class="bottom-nav">
+                <div class="nav-item" onclick="showScreen('home')">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                    <span>Domů</span>
+                </div>
+                <div class="nav-item active" onclick="showScreen('medications')">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M4.22 11.29l7.07-7.07c.78-.78 2.05-.78 2.83 0l4.66 4.66c.78.78.78 2.05 0 2.83l-7.07 7.07c-.78.78-2.05.78-2.83 0L4.22 14.12c-.78-.78-.78-2.05 0-2.83zm8.49-5.66l-5.66 5.66 4.24 4.24 5.66-5.66-4.24-4.24z"/></svg>
+                    <span>Léky</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('history')">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+                    <span>Historie</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('profile')">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    <span>Profil</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 4. Add Medication -->
+        <div class="screen" id="add-medication">
+            <div class="header" style="display: flex; align-items: center; gap: 16px;">
+                <button onclick="showScreen('medications')" style="background: none; border: none; color: white; font-size: 24px; cursor: pointer;">←</button>
+                <div>
+                    <h1>Přidat lék</h1>
+                    <p>Vyplňte informace o léku</p>
+                </div>
+            </div>
+            <div class="content" style="background: white;">
+                <div class="input-group">
+                    <label>Název léku *</label>
+                    <input type="text" placeholder="např. Aspirin 100mg">
+                </div>
+                
+                <div class="input-group">
+                    <label>Popis / poznámka</label>
+                    <textarea rows="3" placeholder="Volitelný popis nebo pokyny k užití"></textarea>
+                </div>
+                
+                <div class="input-group">
+                    <label>Dávkování *</label>
+                    <input type="text" placeholder="např. 1 tableta">
+                </div>
+                
+                <div class="input-group">
+                    <label>Frekvence *</label>
+                    <select>
+                        <option>Denně</option>
+                        <option>Každý druhý den</option>
+                        <option>Týdně</option>
+                        <option>Vlastní</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label>Časy užití *</label>
+                    <div class="time-picker">
+                        <input type="time" class="time-input" value="08:00">
+                        <button class="btn-secondary" style="width: auto; padding: 14px 20px; margin: 0;">+ Čas</button>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Začátek užívání</label>
+                    <input type="date">
+                </div>
+                
+                <button class="btn-primary" onclick="showScreen('medications')">Uložit lék</button>
+                <button class="btn-secondary" onclick="showScreen('medications')">Zrušit</button>
+            </div>
+        </div>
+        
+        <!-- 5. Medication Detail -->
+        <div class="screen" id="medication-detail">
+            <div class="header" style="display: flex; align-items: center; gap: 16px;">
+                <button onclick="showScreen('medications')" style="background: none; border: none; color: white; font-size: 24px; cursor: pointer;">←</button>
+                <div>
+                    <h1>Aspirin 100mg</h1>
+                    <p>Detail léku</p>
+                </div>
+            </div>
+            <div class="content">
+                <div class="card">
+                    <h3>Informace o léku</h3>
+                    <p><strong>Dávkování:</strong> 1 tableta</p>
+                    <p><strong>Frekvence:</strong> Denně</p>
+                    <p><strong>Čas:</strong> 08:00</p>
+                    <p><strong>Začátek:</strong> 1. 11. 2025</p>
+                    <p style="margin-top: 12px;"><strong>Poznámka:</strong> Užívat s jídlem</p>
+                </div>
+                
+                <div class="nfc-card">
+                    <div class="nfc-icon">📱</div>
+                    <h3 style="margin-bottom: 8px;">NFC štítek</h3>
+                    <p style="margin-bottom: 16px;">Přiložte telefon k NFC štítku</p>
+                    <button class="btn-primary" style="background: white; color: #11998e;">Spárovat NFC</button>
+                </div>
+                
+                <div class="card">
+                    <h3 style="margin-bottom: 12px;">Poslední užití</h3>
+                    <div class="history-item" style="margin: 0 -16px 8px; background: #f5f5f5;">
+                        <div>
+                            <p style="font-weight: 600; margin-bottom: 4px;">Dnes, 08:15</p>
+                            <p class="history-date">12. 11. 2025</p>
+                        </div>
+                        <span class="dose-status taken">✓ Užito</span>
+                    </div>
+                    <div class="history-item" style="margin: 0 -16px; background: #f5f5f5;">
+                        <div>
+                            <p style="font-weight: 600; margin-bottom: 4px;">Včera, 08:10</p>
+                            <p class="history-date">11. 11. 2025</p>
+                        </div>
+                        <span class="dose-status taken">✓ Užito</span>
+                    </div>
+                </div>
+                
+                <button class="btn-primary">Upravit lék</button>
+                <button class="btn-secondary" style="border-color: #dc3545; color: #dc3545;">Smazat lék</button>
+                
+                <div style="height: 20px;"></div>
+            </div>
+        </div>
+        
+        <!-- 6. History -->
+        <div class="screen" id="history">
+            <div class="header">
+                <h1>Historie</h1>
+                <p>Přehled užívání léků</p>
+            </div>
+            <div class="content">
+                <div class="stat-card">
+                    <h2>87%</h2>
+                    <p>Celková úspěšnost (30 dní)</p>
+                </div>
+                
+                <h3 style="margin-bottom: 12px; color: #333;">Dnes - 12. 11. 2025</h3>
+                
+                <div class="history-item">
+                    <div>
+                        <p style="font-weight: 600; margin-bottom: 4px;">Aspirin 100mg</p>
+                        <p class="history-date">08:15</p>
+                    </div>
+                    <span class="dose-status taken">✓ Užito</span>
+                </div>
+                
+                <div class="history-item">
+                    <div>
+                        <p style="font-weight: 600; margin-bottom: 4px;">Vitamin D3</p>
+                        <p class="history-date">12:05</p>
+                    </div>
+                    <span class="dose-status taken">✓ Užito</span>
+                </div>
+                
+                <div class="history-item">
+                    <div>
+                        <p style="font-weight: 600; margin-bottom: 4px;">Omega-3</p>
+                        <p class="history-date">18:00</p>
+                    </div>
+                    <span class="dose-status pending">⏳ Čeká</span>
+                </div>
+                
+                <h3 style="margin: 20px 0 12px; color: #333;">Včera - 11. 11. 2025</h3>
+                
+                <div class="history-item">
+                    <div>
+                        <p style="font-weight: 600; margin-bottom: 4px;">Aspirin 100mg</p>
+                        <p class="history-date">08:10</p>
+                    </div>
+                    <span class="dose-status taken">✓ Užito</span>
+                </div>
+                
+                <div class="history-item">
+                    <div>
+                        <p style="font-weight: 600; margin-bottom: 4px;">Vitamin D3</p>
+                        <p class="history-date">12:00</p>
+                    </div>
+                    <span class="dose-status taken">✓ Užito</span>
+                </div>
+                
+                <div class="history-item">
+                    <div>
+                        <p style="font-weight: 600; margin-bottom: 4px;">Omega-3</p>
+                        <p class="history-date">18:30</p>
+                    </div>
+                    <span class="dose-status taken">✓ Užito</span>
+                </div>
+                
+                <div class="history-item">
+                    <div>
+                        <p style="font-weight: 600; margin-bottom: 4px;">Magnesium</p>
+                        <p class="history-date">21:00</p>
+                    </div>
+                    <span class="dose-status missed">✗ Vynecháno</span>
+                </div>
+                
+                <div style="height: 80px;"></div>
+            </div>
+            <div class="bottom-nav">
+                <div class="nav-item" onclick="showScreen('home')">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                    <span>Domů</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('medications')">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M4.22 11.29l7.07-7.07c.78-.78 2.05-.78 2.83 0l4.66 4.66c.78.78.78 2.05 0 2.83l-7.07 7.07c-.78.78-2.05.78-2.83 0L4.22 14.12c-.78-.78-.78-2.05 0-2.83zm8.49-5.66l-5.66 5.66 4.24 4.24 5.66-5.66-4.24-4.24z"/></svg>
+                    <span>Léky</span>
+                </div>
+                <div class="nav-item active" onclick="showScreen('history')">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+                    <span>Historie</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('profile')">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    <span>Profil</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 7. Profile -->
+        <div class="screen" id="profile">
+            <div class="header">
+                <h1>Profil</h1>
+                <p>Nastavení a statistiky</p>
+            </div>
+            <div class="content">
+                <div class="card">
+                    <h3>René Češka</h3>
+                    <p>rene.ceska@email.cz</p>
+                </div>
+                
+                <div class="stat-card">
+                    <h2>87%</h2>
+                    <p>Celková úspěšnost (30 dní)</p>
+                </div>
+                
+                <div class="card">
+                    <h3>📊 Statistiky</h3>
+                    <p style="margin-top: 12px;"><strong>Tento týden:</strong> 92% (33/36 dávek)</p>
+                    <p><strong>Tento měsíc:</strong> 87% (104/120 dávek)</p>
+                    <p><strong>Série:</strong> 5 dní bez vynechání</p>
+                </div>
+                
+                <div class="card">
+                    <h3>🔔 Notifikace</h3>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
+                        <span>Připomínky</span>
+                        <input type="checkbox" checked style="width: auto; height: 20px;">
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
+                        <span>Zvuk</span>
+                        <input type="checkbox" checked style="width: auto; height: 20px;">
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
+                        <span>Vibrace</span>
+                        <input type="checkbox" style="width: auto; height: 20px;">
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>👥 Sdílení</h3>
+                    <p style="margin-top: 8px;">Sdílejte svůj přehled s lékařem nebo blízkou osobou</p>
+                    <button class="btn-primary" style="margin-top: 12px;">Vytvořit odkaz pro sdílení</button>
+                </div>
+                
+                <button class="btn-secondary" style="border-color: #dc3545; color: #dc3545;" onclick="showScreen('login')">Odhlásit se</button>
+                
+                <div style="height: 80px;"></div>
+            </div>
+            <div class="bottom-nav">
+                <div class="nav-item" onclick="showScreen('home')">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                    <span>Domů</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('medications')">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M4.22 11.29l7.07-7.07c.78-.78 2.05-.78 2.83 0l4.66 4.66c.78.78.78 2.05 0 2.83l-7.07 7.07c-.78.78-2.05.78-2.83 0L4.22 14.12c-.78-.78-.78-2.05 0-2.83zm8.49-5.66l-5.66 5.66 4.24 4.24 5.66-5.66-4.24-4.24z"/></svg>
+                    <span>Léky</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('history')">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+                    <span>Historie</span>
+                </div>
+                <div class="nav-item active" onclick="showScreen('profile')">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    <span>Profil</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showScreen(screenId) {
+            const screen = document.getElementById(screenId);
+            if (!screen) return;
+            
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            screen.classList.add('active');
+        }
+        
+        function showTab(tabId) {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            
+            if (!loginForm || !registerForm || tabBtns.length < 2) return;
+            
+            if (tabId === 'login-form') {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                tabBtns[0].classList.add('active');
+                tabBtns[1].classList.remove('active');
+            } else {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                tabBtns[0].classList.remove('active');
+                tabBtns[1].classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>

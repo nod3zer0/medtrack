@@ -28,7 +28,9 @@ class _AuthPageState extends State<AuthPage> {
   final TextEditingController _confirmPasswdController =
       TextEditingController();
 
-  static const double _fieldSpacing = 17.0;
+  static const _fieldSpacing = 17.0;
+  static const _horizontalPadding = 32.0;
+  static const _loadingIndicatorSize = 20.0;
 
   // true = login, false = register
   bool _isLogin = true;
@@ -37,8 +39,8 @@ class _AuthPageState extends State<AuthPage> {
   @override
   void initState() {
     super.initState();
-    _authService = get<AuthService>();
-    _userDbService = get<UserDatabaseService>();
+    _authService = IocContainer.get<AuthService>();
+    _userDbService = IocContainer.get<UserDatabaseService>();
   }
 
   @override
@@ -93,7 +95,7 @@ class _AuthPageState extends State<AuthPage> {
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 32),
+          padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
           child: Form(
             key: _formKey,
             child: Column(
@@ -176,10 +178,10 @@ class _AuthPageState extends State<AuthPage> {
 
                 ElevatedButton(
                   onPressed: _isSubmitting ? null : _submit,
-                  child: _isSubmitting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
+                      child: _isSubmitting
+                          ? const SizedBox(
+                          width: _loadingIndicatorSize,
+                          height: _loadingIndicatorSize,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : Text(_isLogin ? 'Login' : 'Register'),

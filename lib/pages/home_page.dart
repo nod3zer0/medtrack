@@ -20,10 +20,10 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  final AuthService _authService = get<AuthService>();
-  final UserDatabaseService _userDbService = get<UserDatabaseService>();
+  final AuthService _authService = IocContainer.get<AuthService>();
+  final UserDatabaseService _userDbService = IocContainer.get<UserDatabaseService>();
   final MedicationDatabaseService _medicationDbService =
-      get<MedicationDatabaseService>();
+      IocContainer.get<MedicationDatabaseService>();
 
   String _userName = '';
   bool _isLoading = true;

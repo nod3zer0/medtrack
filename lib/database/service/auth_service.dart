@@ -66,7 +66,7 @@ class AuthService {
     await _firebaseAuth.currentUser?.reauthenticateWithCredential(credential);
 
     final userId = _firebaseAuth.currentUser!.uid;
-    final userDbService = get<UserDatabaseService>();
+    final userDbService = IocContainer.get<UserDatabaseService>();
     await userDbService.deleteUser(userId);
 
     await _firebaseAuth.currentUser?.delete();

@@ -22,8 +22,8 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  final AuthService _authService = get<AuthService>();
-  final UserDatabaseService _userDbService = get<UserDatabaseService>();
+  final AuthService _authService = IocContainer.get<AuthService>();
+  final UserDatabaseService _userDbService = IocContainer.get<UserDatabaseService>();
 
   User? _currentUser;
   bool _isLoadingUser = true;

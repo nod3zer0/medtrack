@@ -2,12 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:med_track/database/ioc/ioc_container.dart';
 import 'package:med_track/database/model/nfc_tag.dart';
 import 'package:med_track/database/service/auth_service.dart';
-import 'package:med_track/database/service/nfc/nfc_background_service.dart';
 import 'package:med_track/database/service/nfc/nfc_tag_database_service.dart';
-import 'package:med_track/database/service/nfc/nfc_writer_service.dart';
 import 'package:med_track/utils/constants.dart';
 import 'package:med_track/utils/snackbar_utils.dart';
-import 'package:nfc_manager/nfc_manager.dart' as nfc_manager;
 
 /// Reusable NFC tag dialogs
 class NfcTagDialogs {
@@ -15,33 +12,16 @@ class NfcTagDialogs {
   static Future<NfcTag?> showNameNewTagDialog(
     BuildContext context,
     String tagId, {
-    nfc_manager.NfcTag? nfcTag,
     List<String>? initialMedicationIds,
-    bool pauseScanning = false,
   }) async {
     final nameController = TextEditingController();
     final authService = get<AuthService>();
     final nfcTagService = get<NfcTagDatabaseService>();
-    final nfcWriter = get<NfcWriterService>();
-    final nfcService = get<NfcBackgroundService>();
-
-    if (nfcTag != null) {
-      try {
-        await nfcWriter.writeAppLaunchRecordToTag(nfcTag, tagId);
-      } catch (e) {
-        // Ignore write errors
-      }
-    }
-
-    if (pauseScanning) {
-      await nfcService.startIgnoringScans();
-    }
 
     if (!context.mounted) return null;
 
     final result = await showDialog<NfcTag>(
       context: context,
-      barrierDismissible: !pauseScanning,
       builder: (ctx) => AlertDialog(
         title: const Text('Name Your NFC Tag'),
         content: SingleChildScrollView(
@@ -121,10 +101,6 @@ class NfcTagDialogs {
         ],
       ),
     );
-
-    if (pauseScanning) {
-      nfcService.stopIgnoringScans();
-    }
 
     return result;
   }

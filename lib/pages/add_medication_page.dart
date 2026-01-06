@@ -12,14 +12,13 @@ import 'package:med_track/database/ioc/ioc_container.dart';
 import 'package:med_track/database/model/medication.dart';
 import 'package:med_track/database/model/nfc_tag.dart';
 import 'package:med_track/utils/constants.dart';
-import 'package:med_track/utils/snackbar_utils.dart';
 import 'package:med_track/utils/nfc_tag_formatter.dart';
-import 'package:nfc_manager/nfc_manager.dart' as nfc_manager;
+import 'package:med_track/utils/snackbar_utils.dart';
 
 import '../database/service/auth_service.dart';
 import '../database/service/medication_database_service.dart';
 import '../database/service/nfc/nfc_tag_database_service.dart';
-import '../database/service/nfc/nfc_background_service.dart';
+import '../database/service/nfc/nfc_service.dart';
 
 class AddMedicationPage extends StatefulWidget {
   final Medication? medication;
@@ -116,7 +115,8 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
   }
 
   Future<void> _startPersistentNfcSession() async {
-    final isAvailable = await nfc_manager.NfcManager.instance.isAvailable();
+    final nfcService = get<NfcService>();
+    final isAvailable = await nfcService.isNfcAvailable();
     if (!isAvailable) {
       setState(() => _isScanning = false);
       if (mounted) {
@@ -125,12 +125,20 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
       return;
     }
 
-    final nfcService = get<NfcBackgroundService>();
-
-    nfcService.setManualScanCallback((nfc_manager.NfcTag tag) async {
-      nfcService.clearManualScanCallback();
-      await _handleTagDiscovered(tag);
-    });
+    nfcService.scanAndWriteTag(
+      onSuccess: (tag, tagId) async {
+        await _handleNewTagScanned(tagId);
+        // IMPORTANT: Stop NFC session AFTER dialog closes
+        // This prevents Android system from reading the AAR we wrote
+        await nfcService.stopListening();
+      },
+      onError: (error) {
+        if (mounted) {
+          setState(() => _isScanning = false);
+          showSnackBar(context, error, backgroundColor: AppColors.danger);
+        }
+      },
+    );
   }
 
   @override
@@ -138,7 +146,7 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
     _nameController.dispose();
     _descriptionController.dispose();
     _dosageController.dispose();
-    get<NfcBackgroundService>().stopIgnoringScans();
+    get<NfcService>().resumeScanning();
     super.dispose();
   }
 
@@ -289,8 +297,8 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
   Future<void> _scanNewNfcTag() async {
     if (_isScanning) return;
 
-    final nfcService = get<NfcBackgroundService>();
-    await nfcService.startIgnoringScans();
+    final nfcService = get<NfcService>();
+    nfcService.pauseScanning();
 
     setState(() => _isScanning = true);
 
@@ -300,13 +308,7 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
     await _startPersistentNfcSession();
   }
 
-  Future<void> _handleTagDiscovered(nfc_manager.NfcTag nfcTag) async {
-    final identifier = NfcTagFormatter.extractTagId(nfcTag);
-    if (identifier == null) {
-      setState(() => _isScanning = false);
-      return;
-    }
-
+  Future<void> _handleNewTagScanned(String tagId) async {
     if (!mounted) return;
     setState(() => _isScanning = false);
 
@@ -316,29 +318,25 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
       return;
     }
 
-    final existingTag = await _findTagWithFallback(userId, identifier);
+    final existingTag = await _findTagWithFallback(userId, tagId);
 
     if (!mounted) return;
 
     if (existingTag != null) {
+      // Tag already exists, just select it
       setState(() {
         _selectedNfcTagId = existingTag.id;
-        _isScanning = false;
       });
       showSnackBar(
         context,
         'Selected existing tag: ${existingTag.name}',
         backgroundColor: AppColors.success,
       );
-
-      final nfcService = get<NfcBackgroundService>();
-      nfcService.stopIgnoringScans();
     } else {
+      // New tag - show naming dialog
       final newTag = await NfcTagDialogs.showNameNewTagDialog(
         context,
-        identifier,
-        nfcTag: nfcTag,
-        pauseScanning: true,
+        tagId,
       );
 
       if (newTag != null) {
@@ -346,6 +344,10 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
           _selectedNfcTagId = newTag.id;
         });
         await _loadNfcTags();
+        
+        if (mounted) {
+          showSnackBar(context, 'Tag registered!', backgroundColor: AppColors.success);
+        }
       }
     }
   }

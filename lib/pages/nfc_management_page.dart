@@ -5,7 +5,7 @@ import 'package:med_track/database/model/medication.dart';
 import 'package:med_track/database/model/nfc_tag.dart';
 import 'package:med_track/database/service/auth_service.dart';
 import 'package:med_track/database/service/medication_database_service.dart';
-import 'package:med_track/database/service/nfc/nfc_manager_service.dart';
+import 'package:med_track/database/service/nfc/nfc_service.dart';
 import 'package:med_track/database/service/nfc/nfc_tag_database_service.dart';
 import 'package:med_track/utils/constants.dart';
 import 'package:med_track/utils/snackbar_utils.dart';
@@ -25,7 +25,7 @@ class NfcManagementPage extends StatefulWidget {
 }
 
 class _NfcManagementPageState extends State<NfcManagementPage> {
-  final _nfcManager = get<NfcManagerService>();
+  final _nfcService = get<NfcService>();
   final _nfcTagService = get<NfcTagDatabaseService>();
   final _medicationService = get<MedicationDatabaseService>();
   final _authService = get<AuthService>();
@@ -43,7 +43,7 @@ class _NfcManagementPageState extends State<NfcManagementPage> {
   }
 
   Future<void> _checkNfcAvailability() async {
-    final available = await _nfcManager.isNfcAvailable();
+    final available = await _nfcService.isNfcAvailable();
     if (mounted) {
       setState(() {
         _isNfcAvailable = available;
@@ -82,51 +82,56 @@ class _NfcManagementPageState extends State<NfcManagementPage> {
 
     showSnackBar(context, 'Hold your phone near the NFC tag...');
 
-    await _nfcManager.scanNfcTag(
-      onTagDiscovered: (tagId, nfcTag) async {
-        await _handleTagScanned(tagId, nfcTag);
+    await _nfcService.scanAndWriteTag(
+      onSuccess: (nfcTag, tagId) async {
+        await _handleNewTagScanned(tagId);
+        // Stop NFC session AFTER dialog closes to prevent Android from rereading the tag
+        await _nfcService.stopListening();
       },
-      onError: () {
+      onError: (error) {
         if (mounted) {
           showSnackBar(
             context,
-            'Error scanning NFC tag',
+            error,
             backgroundColor: AppColors.danger,
           );
+          setState(() => _isScanning = false);
         }
       },
     );
-
-    if (mounted) {
-      setState(() {
-        _isScanning = false;
-      });
-    }
   }
 
-  Future<void> _handleTagScanned(String tagId, dynamic nfcTag) async {
+  Future<void> _handleNewTagScanned(String tagId) async {
+    if (mounted) {
+      setState(() => _isScanning = false);
+    }
+
     final userId = _authService.user?.uid;
     if (userId == null) return;
 
+    // Check if tag already exists
     final existingTag = await _nfcTagService.findByTagId(userId, tagId);
 
     if (!mounted) return;
 
     if (existingTag != null) {
-      NfcTagDialogs.showTagOptionsDialog(
+      // Tag already registered
+      showSnackBar(context, 'This tag is already registered as "${existingTag.name}"');
+      await NfcTagDialogs.showTagOptionsDialog(
         context,
         existingTag,
         onUpdated: _loadUserData,
       );
     } else {
+      // New tag
       final newTag = await NfcTagDialogs.showNameNewTagDialog(
         context,
         tagId,
-        nfcTag: nfcTag,
         initialMedicationIds: widget.medication != null ? [widget.medication!.id] : [],
       );
 
       if (newTag != null && mounted) {
+        showSnackBar(context, 'Tag registered successfully!', backgroundColor: AppColors.success);
         _loadUserData();
       }
     }

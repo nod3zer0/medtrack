@@ -6,6 +6,7 @@ import 'package:med_track/database/service/auth_service.dart';
 import 'package:med_track/database/service/dose_event/dose_event_database_service.dart';
 import 'package:med_track/database/service/user_database_service.dart';
 import 'package:med_track/database/model/app_user.dart';
+import 'package:med_track/pages/nfc_management_page.dart';
 
 import '../components/profile/dialogs/change_password_dialog.dart';
 import '../components/profile/dialogs/delete_account_dialog.dart';
@@ -56,6 +57,7 @@ class ProfilePage extends StatelessWidget {
                 onLogout: _authService.signOut,
                 onChangePassword: () =>
                     _showChangePasswordDialog(context, user),
+                onManageNfcTags: () => _navigateToNfcManagement(context),
                 onDeleteAccount: () => _showDeleteAccountDialog(context, user),
                 onToggleNotifications: (value) =>
                     _onToggleNotifications(context, user, value),
@@ -144,5 +146,12 @@ class ProfilePage extends StatelessWidget {
         showSnackBar(context, 'Failed to delete account: $e');
       }
     }
+  }
+
+  void _navigateToNfcManagement(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const NfcManagementPage()),
+    );
   }
 }

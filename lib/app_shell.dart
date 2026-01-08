@@ -4,6 +4,8 @@ import 'package:med_track/pages/home_page.dart';
 import 'package:med_track/pages/medication_page.dart';
 import 'package:med_track/pages/profile_page.dart';
 
+final GlobalKey<State<AppShell>> appShellKey = GlobalKey<State<AppShell>>();
+
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -13,6 +15,18 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _index = 3;
+
+  void navigateToHome() {
+    if (mounted) {
+      setState(() => _index = 0);
+    }
+  }
+
+  void navigateToMedications() {
+    if (mounted) {
+      setState(() => _index = 2);
+    }
+  }
 
   @override
   void initState() {

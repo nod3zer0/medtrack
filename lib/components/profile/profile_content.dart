@@ -16,6 +16,7 @@ class ProfileContent extends StatelessWidget {
   final List<DoseEvent> events;
   final VoidCallback onLogout;
   final VoidCallback onChangePassword;
+  final VoidCallback onManageNfcTags;
   final VoidCallback onDeleteAccount;
   final Function(bool) onToggleNotifications;
 
@@ -25,6 +26,7 @@ class ProfileContent extends StatelessWidget {
     required this.events,
     required this.onLogout,
     required this.onChangePassword,
+    required this.onManageNfcTags,
     required this.onDeleteAccount,
     required this.onToggleNotifications,
   });
@@ -68,6 +70,7 @@ class ProfileContent extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xl),
                 ProfileActionButtons(
                   onChangePassword: onChangePassword,
+                  onManageNfcTags: onManageNfcTags,
                   onLogout: onLogout,
                 ),
                 const SizedBox(height: AppSpacing.md),

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:med_track/app_shell.dart';
 import 'package:med_track/database/ioc/ioc_container.dart';
 import 'package:med_track/database/service/nfc/nfc_service.dart';
 
@@ -16,6 +17,12 @@ class NfcBackgroundChannel {
       final tagId = call.arguments as String;
       debugPrint('[NFC] Background scan received: $tagId');
       await _processNfcTag(tagId);
+
+      // Navigate to medications page after processing
+      final state = appShellKey.currentState;
+      if (state != null && state.mounted) {
+        (state as dynamic).navigateToHome();
+      }
     }
   }
 
@@ -34,3 +41,4 @@ class NfcBackgroundChannel {
     }
   }
 }
+

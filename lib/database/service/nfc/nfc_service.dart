@@ -129,8 +129,10 @@ class NfcService {
           return;
         }
 
-        // DO NOT stop session or Android will overtake and rescan the tag
-        debugPrint('[NFC] scanAndWriteTag: Success! Keeping session active until caller closes it');
+        // Keep session active to show success dialog
+        // Session will be stopped when dialog is dismissed or when user moves phone away
+        debugPrint('[NFC] scanAndWriteTag: Write successful, keeping session active during dialog');
+        
         onSuccess(tag, tagId);
       },
       onError: (error) async {
@@ -215,7 +217,7 @@ class NfcService {
       // Find medications assigned to this tag
       final medService = get<MedicationDatabaseService>();
       final medications = await medService.getUserMedications(userId);
-      final assigned = medications.where((m) => m.nfcTagId == tag!.id).toList();
+      final assigned = medications.where((m) => m.nfcTagIds.contains(tag!.id)).toList();
 
       if (assigned.isEmpty) {
         debugPrint('[NFC] markDosesForTag: No medications assigned to this tag');

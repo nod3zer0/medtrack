@@ -10,7 +10,7 @@ AppUser _$AppUserFromJson(Map<String, dynamic> json) => AppUser(
   id: json['id'] as String?,
   email: json['email'] as String,
   name: json['name'] as String,
-  notificationsEnabled: json['notificationsEnabled'] as bool? ?? true,
+  notificationsEnabled: json['notificationsEnabled'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$AppUserToJson(AppUser instance) => <String, dynamic>{

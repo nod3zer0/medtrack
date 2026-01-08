@@ -85,8 +85,6 @@ class _NfcManagementPageState extends State<NfcManagementPage> {
     await _nfcService.scanAndWriteTag(
       onSuccess: (nfcTag, tagId) async {
         await _handleNewTagScanned(tagId);
-        // Stop NFC session AFTER dialog closes to prevent Android from rereading the tag
-        await _nfcService.stopListening();
       },
       onError: (error) {
         if (mounted) {
@@ -107,12 +105,18 @@ class _NfcManagementPageState extends State<NfcManagementPage> {
     }
 
     final userId = _authService.user?.uid;
-    if (userId == null) return;
+    if (userId == null) {
+      await _nfcService.stopListening();
+      return;
+    }
 
     // Check if tag already exists
     final existingTag = await _nfcTagService.findByTagId(userId, tagId);
 
-    if (!mounted) return;
+    if (!mounted) {
+      await _nfcService.stopListening();
+      return;
+    }
 
     if (existingTag != null) {
       // Tag already registered
@@ -135,6 +139,9 @@ class _NfcManagementPageState extends State<NfcManagementPage> {
         _loadUserData();
       }
     }
+    
+    // Stop NFC session after dialog closes to prevent Android from reading AAR
+    await _nfcService.stopListening();
   }
 
 
@@ -206,7 +213,7 @@ class _NfcManagementPageState extends State<NfcManagementPage> {
                     else
                       ..._userTags.map((tag) {
                         final medications = _userMedications
-                            .where((m) => tag.medicationIds.contains(m.id))
+                            .where((m) => m.nfcTagIds.contains(tag.id))
                             .toList();
                         return Padding(
                           padding: const EdgeInsets.only(
@@ -270,20 +277,23 @@ class _ManageNfcTagPageState extends State<ManageNfcTagPage> {
   }
 
   Future<void> _toggleMedication(String medicationId) async {
-    final isAssigned = _tag.medicationIds.contains(medicationId);
+    final medication = _allMedications.firstWhere((m) => m.id == medicationId);
+    final isAssigned = medication.nfcTagIds.contains(_tag.id);
 
     if (isAssigned) {
-      await _nfcTagService.removeMedicationFromTag(_tag.id, medicationId);
+      // Remove tag from medication
+      final updatedTagIds = List<String>.from(medication.nfcTagIds)..remove(_tag.id);
+      final updatedMed = medication.copyWith(nfcTagIds: updatedTagIds);
+      await _medicationService.update(medicationId, updatedMed);
     } else {
-      await _nfcTagService.addMedicationToTag(_tag.id, medicationId);
+      // Add tag to medication
+      final updatedTagIds = List<String>.from(medication.nfcTagIds)..add(_tag.id);
+      final updatedMed = medication.copyWith(nfcTagIds: updatedTagIds);
+      await _medicationService.update(medicationId, updatedMed);
     }
 
-    final updatedTag = await _nfcTagService.get(_tag.id);
-    if (updatedTag != null && mounted) {
-      setState(() {
-        _tag = updatedTag;
-      });
-    }
+    // Reload medications to refresh UI
+    await _loadMedications();
   }
 
   Future<void> _renameTag() async {
@@ -358,8 +368,7 @@ class _ManageNfcTagPageState extends State<ManageNfcTagPage> {
                     )
                   else
                     ..._allMedications.map((medication) {
-                      final isAssigned =
-                          _tag.medicationIds.contains(medication.id);
+                      final isAssigned = medication.nfcTagIds.contains(_tag.id);
                       return Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                         child: AppCard(

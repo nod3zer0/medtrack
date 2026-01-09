@@ -18,4 +18,5 @@ Map<String, dynamic> _$AppUserToJson(AppUser instance) => <String, dynamic>{
   'email': instance.email,
   'name': instance.name,
   'notificationsEnabled': instance.notificationsEnabled,
+  'reminderMinutes': instance.reminderMinutes,
 };

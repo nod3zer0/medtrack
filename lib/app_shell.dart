@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:med_track/database/service/notification_service.dart';
 import 'package:med_track/pages/history_page.dart';
 import 'package:med_track/pages/home_page.dart';
 import 'package:med_track/pages/medication_page.dart';
@@ -13,7 +14,7 @@ class AppShell extends StatefulWidget {
   State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   int _index = 3;
 
   void navigateToHome() {
@@ -31,7 +32,32 @@ class _AppShellState extends State<AppShell> {
   @override
   void initState() {
     super.initState();
-    //createMockData(); <--- uprav user id
+    WidgetsBinding.instance.addObserver(this);
+    
+    // Check and extend notification window when app opens
+    _checkNotificationWindow();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    
+    // Check notification window when app becomes active
+    if (state == AppLifecycleState.resumed) {
+      _checkNotificationWindow();
+    }
+  }
+
+  Future<void> _checkNotificationWindow() async {
+    // Small delay to ensure auth state is settled
+    await Future.delayed(const Duration(milliseconds: 500));
+    NotificationService.checkAndExtendWindow();
   }
 
   @override

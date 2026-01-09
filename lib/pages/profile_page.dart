@@ -4,6 +4,7 @@ import 'package:med_track/database/ioc/ioc_container.dart';
 import 'package:med_track/database/model/dose_event.dart';
 import 'package:med_track/database/service/auth_service.dart';
 import 'package:med_track/database/service/dose_event/dose_event_database_service.dart';
+import 'package:med_track/database/service/notification_service.dart';
 import 'package:med_track/database/service/user_database_service.dart';
 import 'package:med_track/database/model/app_user.dart';
 import 'package:med_track/pages/nfc_management_page.dart';
@@ -61,6 +62,8 @@ class ProfilePage extends StatelessWidget {
                 onDeleteAccount: () => _showDeleteAccountDialog(context, user),
                 onToggleNotifications: (value) =>
                     _onToggleNotifications(context, user, value),
+                onReminderChanged: (minutes) =>
+                    _onReminderChanged(context, user, minutes),
               );
             },
           );
@@ -77,12 +80,44 @@ class ProfilePage extends StatelessWidget {
     try {
       final updatedUser = user.copyWith(notificationsEnabled: value);
       await _userDbService.update(updatedUser.id!, updatedUser);
+
+      if (value) {
+        await NotificationService.requestPermission();
+        await NotificationService.scheduleForUser(user.id!, user.reminderMinutes);
+      } else {
+        await NotificationService.cancelAll();
+      }
+
       if (context.mounted) {
-        showSnackBar(context, 'Notification settings updated');
+        showSnackBar(context, value ? 'Notifications enabled' : 'Notifications disabled');
       }
     } catch (e) {
       if (context.mounted) {
         showSnackBar(context, 'Failed to update settings: $e');
+      }
+    }
+  }
+
+  Future<void> _onReminderChanged(
+    BuildContext context,
+    AppUser user,
+    int minutes,
+  ) async {
+    try {
+      final updatedUser = user.copyWith(reminderMinutes: minutes);
+      await _userDbService.update(updatedUser.id!, updatedUser);
+
+      if (user.notificationsEnabled) {
+        await NotificationService.scheduleForUser(user.id!, minutes);
+      }
+
+      if (context.mounted) {
+        final msg = minutes == 0 ? 'Reminder set to dose time' : 'Reminder set to $minutes min before';
+        showSnackBar(context, msg);
+      }
+    } catch (e) {
+      if (context.mounted) {
+        showSnackBar(context, 'Failed to update reminder: $e');
       }
     }
   }

@@ -19,6 +19,7 @@ class ProfileContent extends StatelessWidget {
   final VoidCallback onManageNfcTags;
   final VoidCallback onDeleteAccount;
   final Function(bool) onToggleNotifications;
+  final Function(int) onReminderChanged;
 
   const ProfileContent({
     super.key,
@@ -29,6 +30,7 @@ class ProfileContent extends StatelessWidget {
     required this.onManageNfcTags,
     required this.onDeleteAccount,
     required this.onToggleNotifications,
+    required this.onReminderChanged,
   });
 
   @override
@@ -66,6 +68,7 @@ class ProfileContent extends StatelessWidget {
                 NotificationSettingsCard(
                   user: user,
                   onToggle: onToggleNotifications,
+                  onReminderChanged: onReminderChanged,
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 ProfileActionButtons(

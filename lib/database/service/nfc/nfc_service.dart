@@ -129,10 +129,8 @@ class NfcService {
           return;
         }
 
-        // Keep session active to show success dialog
-        // Session will be stopped when dialog is dismissed or when user moves phone away
         debugPrint('[NFC] scanAndWriteTag: Write successful, keeping session active during dialog');
-        
+
         onSuccess(tag, tagId);
       },
       onError: (error) async {

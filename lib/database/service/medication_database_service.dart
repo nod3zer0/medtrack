@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:med_track/database/service/dose_event/dose_event_update_service.dart';
+import 'package:med_track/database/service/notification_service.dart';
 import '../model/medication.dart';
 import '../repository/firestore_repository.dart';
 import 'dose_event/dose_event_creating_service.dart';
@@ -45,6 +46,8 @@ class MedicationDatabaseService extends FirestoreRepository<Medication> {
 
     final doseEventCreationService = DoseEventCreationService();
     await doseEventCreationService.createDoseEventsForMedication(entity);
+    
+    NotificationService.reschedule();
   }
 
   @override
@@ -53,6 +56,8 @@ class MedicationDatabaseService extends FirestoreRepository<Medication> {
 
     final doseEventUpdateService = DoseEventUpdateService();
     await doseEventUpdateService.updateDoseEventsForMedication(entity);
+    
+    NotificationService.reschedule();
   }
 
   @override
@@ -73,5 +78,7 @@ class MedicationDatabaseService extends FirestoreRepository<Medication> {
     batch.delete(medicationDocRef);
 
     await batch.commit();
+    
+    NotificationService.reschedule();
   }
 }

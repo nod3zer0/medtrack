@@ -16,7 +16,7 @@ class AppUser implements IEntity {
     required this.id,
     required this.email,
     required this.name,
-    this.notificationsEnabled = true,
+    this.notificationsEnabled = false,
     this.reminderMinutes = 15,
   });
 

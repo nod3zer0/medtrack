@@ -1,6 +1,3 @@
-import 'dart:convert';
-
-import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:med_track/database/ioc/ioc_container.dart';
 import 'package:med_track/database/model/medication.dart';
@@ -8,74 +5,11 @@ import 'package:med_track/database/service/auth_service.dart';
 import 'package:med_track/database/service/medication_database_service.dart';
 import 'package:med_track/database/service/user_database_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/timezone.dart' as tz;
 
-const String _pendingNotificationsKey = 'pending_notifications_map';
 const String _lastScheduleKey = 'last_notification_schedule';
 const int _scheduleDaysAhead = 7;
 const int _rescheduleThresholdDays = 4;
-
-@pragma('vm:entry-point')
-Future<void> alarmCallback() async {
-  final prefs = await SharedPreferences.getInstance();
-  final mapJson = prefs.getString(_pendingNotificationsKey);
-
-  String title = 'Medication Reminder';
-  String body = 'Time to take your medication';
-
-  if (mapJson != null) {
-    try {
-      final notificationsMap = json.decode(mapJson) as Map<String, dynamic>;
-      final now = DateTime.now();
-      String? keyToRemove;
-
-      for (final entry in notificationsMap.entries) {
-        final scheduledTime = DateTime.tryParse(entry.key);
-        if (scheduledTime != null) {
-          final diff = now.difference(scheduledTime).inMinutes.abs();
-          if (diff <= 2) {
-            final data = entry.value as Map<String, dynamic>;
-            title = data['title'] as String? ?? title;
-            body = data['body'] as String? ?? body;
-            keyToRemove = entry.key;
-            break;
-          }
-        }
-      }
-
-      if (keyToRemove != null) {
-        notificationsMap.remove(keyToRemove);
-        await prefs.setString(
-          _pendingNotificationsKey,
-          json.encode(notificationsMap),
-        );
-      }
-    } catch (_) {}
-  }
-
-  final notifications = FlutterLocalNotificationsPlugin();
-  const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-  const initSettings = InitializationSettings(android: androidSettings);
-  await notifications.initialize(initSettings);
-
-  await notifications.show(
-    DateTime.now().millisecondsSinceEpoch % 2147483647,
-    title,
-    body,
-    const NotificationDetails(
-      android: AndroidNotificationDetails(
-        'medication_reminders',
-        'Medication Reminders',
-        channelDescription: 'Reminders for medication doses',
-        importance: Importance.max,
-        priority: Priority.max,
-        playSound: true,
-        enableVibration: true,
-        category: AndroidNotificationCategory.alarm,
-        visibility: NotificationVisibility.public,
-      ),
-    ),
-  );
-}
 
 class NotificationService {
   NotificationService._();
@@ -90,7 +24,6 @@ class NotificationService {
     const initSettings = InitializationSettings(android: androidSettings);
 
     await _notifications.initialize(initSettings);
-    await AndroidAlarmManager.initialize();
 
     const androidChannel = AndroidNotificationChannel(
       'medication_reminders',
@@ -204,7 +137,6 @@ class NotificationService {
   ) async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final prefs = await SharedPreferences.getInstance();
     final startDateOnly = DateTime(
       med.startDate.year,
       med.startDate.month,
@@ -241,54 +173,33 @@ class NotificationService {
         }
 
         final id = _generateNotificationId(med.id, date, timeStr);
+        final title = 'Time for ${med.name}';
         final body = reminderMinutes > 0
             ? 'Due in $reminderMinutes minutes'
             : 'Take your medication now';
 
-        await _addPendingNotification(
-          prefs,
-          notifyTime,
-          'Time for ${med.name}',
-          body,
-        );
-
-        await AndroidAlarmManager.oneShotAt(
-          notifyTime,
+        await _notifications.zonedSchedule(
           id,
-          alarmCallback,
-          exact: true,
-          wakeup: true,
-          allowWhileIdle: true,
-          rescheduleOnReboot: true,
+          title,
+          body,
+          tz.TZDateTime.from(notifyTime, tz.local),
+          const NotificationDetails(
+            android: AndroidNotificationDetails(
+              'medication_reminders',
+              'Medication Reminders',
+              channelDescription: 'Reminders for medication doses',
+              importance: Importance.max,
+              priority: Priority.high,
+              playSound: true,
+              enableVibration: true,
+              category: AndroidNotificationCategory.alarm,
+              visibility: NotificationVisibility.public,
+            ),
+          ),
+          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         );
       }
     }
-  }
-
-  static Future<void> _addPendingNotification(
-    SharedPreferences prefs,
-    DateTime scheduledTime,
-    String title,
-    String body,
-  ) async {
-    final mapJson = prefs.getString(_pendingNotificationsKey);
-    Map<String, dynamic> notificationsMap = {};
-
-    if (mapJson != null) {
-      try {
-        notificationsMap = json.decode(mapJson) as Map<String, dynamic>;
-      } catch (_) {}
-    }
-
-    notificationsMap[scheduledTime.toIso8601String()] = {
-      'title': title,
-      'body': body,
-    };
-
-    await prefs.setString(
-      _pendingNotificationsKey,
-      json.encode(notificationsMap),
-    );
   }
 
   static int _generateNotificationId(String medId, DateTime date, String time) {
@@ -298,7 +209,5 @@ class NotificationService {
 
   static Future<void> cancelAll() async {
     await _notifications.cancelAll();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_pendingNotificationsKey);
   }
 }

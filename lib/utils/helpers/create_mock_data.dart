@@ -61,21 +61,18 @@ void createMockData() {
       userId: userId,
       medicationId: 'aspirin_100',
       scheduledAt: DateTime(now.year, now.month, now.day, 8, 15),
-      status: DoseStatus.taken,
       takenAt: DateTime(now.year, now.month, now.day, 8, 15),
     ),
     DoseEvent(
       userId: userId,
       medicationId: 'vitamin_d3',
       scheduledAt: DateTime(now.year, now.month, now.day, 12, 05),
-      status: DoseStatus.taken,
       takenAt: DateTime(now.year, now.month, now.day, 12, 05),
     ),
     DoseEvent(
       userId: userId,
       medicationId: 'omega_3',
       scheduledAt: DateTime(now.year, now.month, now.day, 18, 00),
-      status: DoseStatus.pending,
     ),
 
     // --- Yesterday's Events ---
@@ -84,7 +81,6 @@ void createMockData() {
       medicationId: 'aspirin_100',
       scheduledAt:
       now.subtract(const Duration(days: 1)).copyWith(hour: 8, minute: 10),
-      status: DoseStatus.taken,
       takenAt:
       now.subtract(const Duration(days: 1)).copyWith(hour: 8, minute: 10),
     ),
@@ -93,7 +89,6 @@ void createMockData() {
       medicationId: 'vitamin_d3',
       scheduledAt:
       now.subtract(const Duration(days: 1)).copyWith(hour: 12, minute: 0),
-      status: DoseStatus.taken,
       takenAt:
       now.subtract(const Duration(days: 1)).copyWith(hour: 12, minute: 0),
     ),
@@ -102,7 +97,6 @@ void createMockData() {
       medicationId: 'omega_3',
       scheduledAt:
       now.subtract(const Duration(days: 1)).copyWith(hour: 18, minute: 30),
-      status: DoseStatus.taken,
       takenAt:
       now.subtract(const Duration(days: 1)).copyWith(hour: 18, minute: 30),
     ),
@@ -111,7 +105,6 @@ void createMockData() {
       medicationId: 'magnesium_250',
       scheduledAt:
       now.subtract(const Duration(days: 1)).copyWith(hour: 21, minute: 0),
-      status: DoseStatus.missed,
     ),
 
     // --- Events from 2 days ago ---
@@ -120,7 +113,6 @@ void createMockData() {
       medicationId: 'aspirin_100',
       scheduledAt:
       now.subtract(const Duration(days: 2)).copyWith(hour: 8, minute: 0),
-      status: DoseStatus.taken,
       takenAt:
       now.subtract(const Duration(days: 2)).copyWith(hour: 8, minute: 5),
     ),
@@ -129,14 +121,14 @@ void createMockData() {
       medicationId: 'vitamin_d3',
       scheduledAt:
       now.subtract(const Duration(days: 2)).copyWith(hour: 12, minute: 0),
-      status: DoseStatus.taken,
+      takenAt:
+      now.subtract(const Duration(days: 2)).copyWith(hour: 12, minute: 0),
     ),
     DoseEvent(
       userId: userId,
       medicationId: 'omega_3',
       scheduledAt:
       now.subtract(const Duration(days: 2)).copyWith(hour: 18, minute: 0),
-      status: DoseStatus.missed,
     ),
   ];
 

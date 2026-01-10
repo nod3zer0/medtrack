@@ -61,7 +61,6 @@ class DoseEventCreationService {
               userId: medication.userId,
               medicationId: medication.id,
               scheduledAt: scheduledAt,
-              status: DoseStatus.pending,
             );
             final newDocRef = doseEventsRef.doc(newEvent.id);
             batch.set(

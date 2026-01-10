@@ -39,7 +39,7 @@ class DoseHistoryRow extends StatelessWidget {
               ],
             ),
           ),
-          DoseStatusChip(status: event.status, takenAt: event.takenAt),
+          DoseStatusChip(event: event),
         ],
       ),
     );

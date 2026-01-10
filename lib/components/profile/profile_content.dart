@@ -8,12 +8,14 @@ import 'package:med_track/components/profile/user_info_card.dart';
 import 'package:med_track/components/profile/user_stats_card.dart';
 import 'package:med_track/database/model/app_user.dart';
 import 'package:med_track/database/model/dose_event.dart';
+import 'package:med_track/database/model/medication.dart';
 import 'package:med_track/utils/constants.dart';
 import 'package:med_track/utils/helpers/adherence_calculator.dart';
 
 class ProfileContent extends StatelessWidget {
   final AppUser user;
   final List<DoseEvent> events;
+  final List<Medication> medications;
   final VoidCallback onLogout;
   final VoidCallback onChangePassword;
   final VoidCallback onManageNfcTags;
@@ -25,6 +27,7 @@ class ProfileContent extends StatelessWidget {
     super.key,
     required this.user,
     required this.events,
+    required this.medications,
     required this.onLogout,
     required this.onChangePassword,
     required this.onManageNfcTags,
@@ -35,10 +38,10 @@ class ProfileContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final adherence30d = calculateAdherence(events, MedAdherence.days30);
-    final thisWeekStats = formatAdherence(events, MedAdherence.days7);
-    final thisMonthStats = formatAdherence(events, MedAdherence.days30);
-    final streak = calculateStreak(events);
+    final adherence30d = calculateAdherence(events, MedAdherence.days30, medications);
+    final thisWeekStats = formatAdherence(events, MedAdherence.days7, medications);
+    final thisMonthStats = formatAdherence(events, MedAdherence.days30, medications);
+    final streak = calculateStreak(events, medications);
 
     return CustomScrollView(
       slivers: [

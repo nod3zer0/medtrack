@@ -33,8 +33,6 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    
-    // Check and extend notification window when app opens
     _checkNotificationWindow();
   }
 
@@ -47,15 +45,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
-    
-    // Check notification window when app becomes active
     if (state == AppLifecycleState.resumed) {
       _checkNotificationWindow();
     }
   }
 
   Future<void> _checkNotificationWindow() async {
-    // Small delay to ensure auth state is settled
     await Future.delayed(const Duration(milliseconds: 500));
     NotificationService.checkAndExtendWindow();
   }

@@ -12,7 +12,6 @@ import 'package:med_track/database/ioc/ioc_container.dart';
 import 'package:med_track/database/model/medication.dart';
 import 'package:med_track/database/model/nfc_tag.dart';
 import 'package:med_track/utils/constants.dart';
-import 'package:med_track/utils/nfc_tag_formatter.dart';
 import 'package:med_track/utils/snackbar_utils.dart';
 
 import '../database/service/auth_service.dart';
@@ -101,17 +100,6 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
         setState(() => _isLoadingTags = false);
       }
     }
-  }
-
-  Future<NfcTag?> _findTagWithFallback(String userId, String identifier) async {
-    var tag = await _nfcTagService.findByTagId(userId, identifier);
-
-    if (tag == null && identifier.contains(':')) {
-      final normalizedId = NfcTagFormatter.normalizeTagId(identifier);
-      tag = await _nfcTagService.findByTagId(userId, normalizedId);
-    }
-
-    return tag;
   }
 
   Future<void> _startPersistentNfcSession() async {
@@ -323,7 +311,7 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
       return;
     }
 
-    final existingTag = await _findTagWithFallback(userId, tagId);
+    final existingTag = await _nfcTagService.findTagWithFallback(userId, tagId);
 
     if (!mounted) {
       await nfcService.stopListening();

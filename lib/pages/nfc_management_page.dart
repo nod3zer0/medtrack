@@ -110,8 +110,7 @@ class _NfcManagementPageState extends State<NfcManagementPage> {
       return;
     }
 
-    // Check if tag already exists
-    final existingTag = await _nfcTagService.findByTagId(userId, tagId);
+    final existingTag = await _nfcTagService.findTagWithFallback(userId, tagId);
 
     if (!mounted) {
       await _nfcService.stopListening();

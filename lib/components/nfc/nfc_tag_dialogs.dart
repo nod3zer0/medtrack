@@ -7,9 +7,7 @@ import 'package:med_track/database/service/nfc/nfc_tag_database_service.dart';
 import 'package:med_track/utils/constants.dart';
 import 'package:med_track/utils/snackbar_utils.dart';
 
-/// Reusable NFC tag dialogs
 class NfcTagDialogs {
-  /// Show dialog to name and create new NFC tag
   static Future<NfcTag?> showNameNewTagDialog(
     BuildContext context,
     String tagId, {
@@ -106,7 +104,6 @@ class NfcTagDialogs {
     return result;
   }
 
-  /// Show a dialog to rename an existing NFC tag
   static Future<String?> showRenameTagDialog(
     BuildContext context,
     String currentName,
@@ -148,7 +145,6 @@ class NfcTagDialogs {
     );
   }
 
-  /// Show confirmation dialog before deleting NFC tag
   static Future<bool> showDeleteTagDialog(
     BuildContext context,
     String tagName,
@@ -182,7 +178,6 @@ class NfcTagDialogs {
     return confirmed ?? false;
   }
 
- /// Show dialog with tag options (rename/delete)
   static Future<void> showManageMedicationsDialog(
     BuildContext context,
     NfcTag tag,

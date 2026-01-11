@@ -90,7 +90,6 @@ class MedicationDetailPage extends StatelessWidget {
                           medication.id,
                         ),
                     builder: (events) {
-                      // Add virtual missed doses for this medication
                       final eventsWithVirtual = _addVirtualMissedDoses(events, medication);
                       return DoseHistoryCard(events: eventsWithVirtual);
                     },
@@ -121,38 +120,30 @@ class MedicationDetailPage extends StatelessWidget {
     );
   }
 
-  /// Add virtual dose events for missed doses (for display only, not saved to DB)
   List<DoseEvent> _addVirtualMissedDoses(
     List<DoseEvent> existingEvents,
     Medication med,
   ) {
     final now = DateTime.now();
     final endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59);
-
-    // Only look at recent events (last 7 days worth)
     final sevenDaysAgo = DateTime(now.year, now.month, now.day).subtract(const Duration(days: 7));
+
     final recentExistingEvents = existingEvents
         .where((e) => e.scheduledAt.isAfter(sevenDaysAgo))
         .toList();
 
-    // Build a set of existing scheduled times
     final existingScheduledTimes = <String>{};
     for (final event in recentExistingEvents) {
       existingScheduledTimes.add(_timeKey(event.scheduledAt));
     }
 
     final virtualEvents = <DoseEvent>[];
-
-    // Calculate the date range to show missed doses (last 7 days)
     final medStart = DateTime(med.startDate.year, med.startDate.month, med.startDate.day);
-    final today = DateTime(now.year, now.month, now.day);
     final startDate = medStart.isAfter(sevenDaysAgo) ? medStart : sevenDaysAgo;
 
     for (var date = startDate; date.isBefore(endOfToday); date = date.add(const Duration(days: 1))) {
-      // Check if this is a scheduled day
       if (!med.scheduleDays.contains(date.weekday)) continue;
 
-      // Check if medication has ended
       if (med.endDate != null) {
         final medEnd = DateTime(med.endDate!.year, med.endDate!.month, med.endDate!.day);
         if (date.isAfter(medEnd)) break;
@@ -164,26 +155,22 @@ class MedicationDetailPage extends StatelessWidget {
         final minute = int.parse(parts[1]);
         final scheduledTime = DateTime(date.year, date.month, date.day, hour, minute);
 
-        // Only show past doses (not upcoming)
         if (scheduledTime.isAfter(now.subtract(const Duration(minutes: 15)))) continue;
 
-        // If this scheduled time doesn't exist in DB, create a virtual missed dose
         if (!existingScheduledTimes.contains(_timeKey(scheduledTime))) {
           virtualEvents.add(DoseEvent(
             userId: med.userId,
             medicationId: med.id,
             scheduledAt: scheduledTime,
-            takenAt: null, // Virtual missed dose
+            takenAt: null,
           ));
         }
       }
     }
 
-    // Combine and sort
     final allEvents = [...recentExistingEvents, ...virtualEvents];
-    allEvents.sort((a, b) => b.scheduledAt.compareTo(a.scheduledAt)); // Most recent first
+    allEvents.sort((a, b) => b.scheduledAt.compareTo(a.scheduledAt));
 
-    // Return only the most recent 10 events
     return allEvents.take(10).toList();
   }
 

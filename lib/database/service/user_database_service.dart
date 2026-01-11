@@ -11,10 +11,6 @@ class UserDatabaseService extends FirestoreRepository<AppUser> {
     toJson: (user) => user.toJson(),
   );
 
-  // -----------------------------------------
-  // CUSTOM METHODS → specific to User entity
-  // -----------------------------------------
-
   Future<AppUser?> findByEmail(String email) async {
     final query = await FirebaseFirestore.instance
         .collection('users')

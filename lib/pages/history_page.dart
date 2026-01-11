@@ -154,7 +154,6 @@ class _HistoryPageState extends State<HistoryPage> {
     );
   }
 
-  /// add virtual dose events for missed doses (for display only, not saved to DB)
   List<DoseEvent> _addVirtualMissedDoses(
     List<DoseEvent> existingEvents,
     List<Medication> medications,
@@ -174,7 +173,7 @@ class _HistoryPageState extends State<HistoryPage> {
       final today = DateTime(now.year, now.month, now.day);
       final startDate = medStart.isAfter(today.subtract(const Duration(days: 30)))
           ? medStart
-          : today.subtract(const Duration(days: 30)); // Show last 30 days
+          : today.subtract(const Duration(days: 30));
 
       for (var date = startDate; date.isBefore(endOfToday); date = date.add(const Duration(days: 1))) {
         if (!med.scheduleDays.contains(date.weekday)) continue;
@@ -197,7 +196,7 @@ class _HistoryPageState extends State<HistoryPage> {
               userId: med.userId,
               medicationId: med.id,
               scheduledAt: scheduledTime,
-              takenAt: null, // Virtual missed dose
+              takenAt: null,
             ));
           }
         }

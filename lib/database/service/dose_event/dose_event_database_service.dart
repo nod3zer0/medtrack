@@ -10,10 +10,6 @@ class DoseEventDatabaseService extends FirestoreRepository<DoseEvent> {
         toJson: (doseEvent) => doseEvent.toJson(),
       );
 
-  // ----------------------------------------------
-  // CUSTOM METHODS → specific to DoseEvent entity
-  // ----------------------------------------------
-
   Stream<List<DoseEvent>> observeMedicationEventsTodayAndEarlier(
     String medicationId, {
     int? limit,
@@ -139,7 +135,6 @@ class DoseEventDatabaseService extends FirestoreRepository<DoseEvent> {
         .toList();
   }
 
-  // Create or update a dose event
   Future<void> recordDose({
     required String userId,
     required String medicationId,
@@ -186,7 +181,6 @@ class DoseEventDatabaseService extends FirestoreRepository<DoseEvent> {
     }
   }
 
-  // Check if a dose event exists for a specific schedule
   Future<DoseEvent?> findEventBySchedule({
     required String userId,
     required String medicationId,

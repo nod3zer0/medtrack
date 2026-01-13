@@ -171,9 +171,9 @@ class _HistoryPageState extends State<HistoryPage> {
     for (final med in medications.where((m) => m.isActive)) {
       final medStart = DateTime(med.startDate.year, med.startDate.month, med.startDate.day);
       final today = DateTime(now.year, now.month, now.day);
-      final startDate = medStart.isAfter(today.subtract(const Duration(days: 30)))
+      final startDate = medStart.isAfter(today.subtract(const Duration(days: MedicationConstants.historyDefaultDays)))
           ? medStart
-          : today.subtract(const Duration(days: 30));
+          : today.subtract(const Duration(days: MedicationConstants.historyDefaultDays));
 
       for (var date = startDate; date.isBefore(endOfToday); date = date.add(const Duration(days: 1))) {
         if (!med.scheduleDays.contains(date.weekday)) continue;
@@ -189,7 +189,7 @@ class _HistoryPageState extends State<HistoryPage> {
           final minute = int.parse(parts[1]);
           final scheduledTime = DateTime(date.year, date.month, date.day, hour, minute);
 
-          if (scheduledTime.isAfter(now.subtract(const Duration(minutes: 15)))) continue;
+          if (scheduledTime.isAfter(now.subtract(const Duration(minutes: MedicationConstants.doseLateThresholdMinutes)))) continue;
 
           if (!existingScheduledTimes.contains(_timeKey(scheduledTime))) {
             virtualEvents.add(DoseEvent(

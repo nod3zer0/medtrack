@@ -1,7 +1,7 @@
 import 'package:med_track/database/model/dose_event.dart';
 import 'package:med_track/database/model/medication.dart';
+import 'package:med_track/utils/constants.dart';
 
-/// Helper class to hold dose counts
 class _DoseCounts {
   final int expected;
   final int taken;
@@ -20,9 +20,8 @@ _DoseCounts _calculateDoseCounts(
 ) {
   int expectedDoses = 0;
   int takenDoses = 0;
-  final cutoffTime = endDate.subtract(const Duration(minutes: 15));
+  final cutoffTime = endDate.subtract(const Duration(minutes: MedicationConstants.doseLateThresholdMinutes));
 
-  // set of taken scheduled times
   final takenScheduledTimes = <String>{};
   for (final e in events.where((e) => isTaken(e))) {
     final normalizedTime = DateTime(
@@ -130,7 +129,7 @@ _DayResult _checkDayCompletion(
   DateTime now,
 ) {
   bool dayHasDoses = false;
-  final cutoff = now.subtract(const Duration(minutes: 15));
+  final cutoff = now.subtract(const Duration(minutes: MedicationConstants.doseLateThresholdMinutes));
 
   for (final med in meds) {
     final medStart = DateTime(med.startDate.year, med.startDate.month, med.startDate.day);

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:med_track/components/common/buttons/primary_button.dart';
 import 'package:med_track/components/common/buttons/secondary_button.dart';
-import '../../utils/constants.dart';
+import 'package:med_track/utils/constants.dart';
 
 class ProfileActionButtons extends StatelessWidget {
   final VoidCallback onChangePassword;

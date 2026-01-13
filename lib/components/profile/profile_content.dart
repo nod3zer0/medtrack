@@ -20,8 +20,8 @@ class ProfileContent extends StatelessWidget {
   final VoidCallback onChangePassword;
   final VoidCallback onManageNfcTags;
   final VoidCallback onDeleteAccount;
-  final Function(bool) onToggleNotifications;
-  final Function(int) onReminderChanged;
+  final void Function(bool) onToggleNotifications;
+  final void Function(int) onReminderChanged;
 
   const ProfileContent({
     super.key,

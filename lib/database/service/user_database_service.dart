@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../model/app_user.dart';
-import '../repository/firestore_repository.dart';
+import 'package:med_track/database/model/app_user.dart';
+import 'package:med_track/database/repository/firestore_repository.dart';
 
 class UserDatabaseService extends FirestoreRepository<AppUser> {
   UserDatabaseService()

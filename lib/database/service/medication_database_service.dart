@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:med_track/database/service/notification_service.dart';
-import '../model/medication.dart';
-import '../repository/firestore_repository.dart';
+import 'package:med_track/database/model/medication.dart';
+import 'package:med_track/database/repository/firestore_repository.dart';
 
 class MedicationDatabaseService extends FirestoreRepository<Medication> {
   MedicationDatabaseService()

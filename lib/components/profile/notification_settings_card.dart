@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../database/model/app_user.dart';
-import '../../utils/constants.dart';
-import '../common/app_card.dart';
+import 'package:med_track/database/model/app_user.dart';
+import 'package:med_track/utils/constants.dart';
+import 'package:med_track/components/common/app_card.dart';
 
 class NotificationSettingsCard extends StatelessWidget {
   final AppUser user;
@@ -16,7 +16,7 @@ class NotificationSettingsCard extends StatelessWidget {
     required this.onReminderChanged,
   });
 
-  static const _reminderOptions = [0, 5, 10, 15, 30, 60];
+  static const reminderOptions = [0, 5, 10, 15, 30, 60];
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +42,7 @@ class NotificationSettingsCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 DropdownButton<int>(
                   value: user.reminderMinutes,
-                  items: _reminderOptions.map((mins) {
+                  items: reminderOptions.map((mins) {
                     return DropdownMenuItem(
                       value: mins,
                       child: Text(

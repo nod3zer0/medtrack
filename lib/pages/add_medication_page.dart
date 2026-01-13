@@ -14,10 +14,10 @@ import 'package:med_track/database/model/nfc_tag.dart';
 import 'package:med_track/utils/constants.dart';
 import 'package:med_track/utils/snackbar_utils.dart';
 
-import '../database/service/auth_service.dart';
-import '../database/service/medication_database_service.dart';
-import '../database/service/nfc/nfc_tag_database_service.dart';
-import '../database/service/nfc/nfc_service.dart';
+import 'package:med_track/database/service/auth_service.dart';
+import 'package:med_track/database/service/medication_database_service.dart';
+import 'package:med_track/database/service/nfc/nfc_tag_database_service.dart';
+import 'package:med_track/database/service/nfc/nfc_service.dart';
 
 class AddMedicationPage extends StatefulWidget {
   final Medication? medication;

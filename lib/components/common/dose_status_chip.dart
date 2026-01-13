@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:med_track/utils/helpers/medication_scheduling.dart';
-import '../../database/model/dose_event.dart';
+import 'package:med_track/database/model/dose_event.dart';
 
 class DoseStatusChip extends StatelessWidget {
   final DoseEvent event;

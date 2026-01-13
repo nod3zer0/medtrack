@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import '../../model/nfc_tag.dart';
-import '../../repository/firestore_repository.dart';
-import '../../../utils/nfc_tag_formatter.dart';
+import 'package:med_track/database/model/nfc_tag.dart';
+import 'package:med_track/database/repository/firestore_repository.dart';
+import 'package:med_track/utils/nfc_tag_formatter.dart';
 
 class NfcTagDatabaseService extends FirestoreRepository<NfcTag> {
   NfcTagDatabaseService()

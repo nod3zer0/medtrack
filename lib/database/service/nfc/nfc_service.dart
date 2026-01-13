@@ -1,19 +1,27 @@
-import 'package:flutter/foundation.dart';
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:med_track/database/ioc/ioc_container.dart';
 import 'package:med_track/database/model/medication.dart';
 import 'package:med_track/database/service/auth_service.dart';
 import 'package:med_track/database/service/dose_event/dose_event_database_service.dart';
 import 'package:med_track/database/service/medication_database_service.dart';
 import 'package:med_track/database/service/nfc/nfc_tag_database_service.dart';
+import 'package:med_track/utils/constants.dart';
 import 'package:med_track/utils/nfc_tag_formatter.dart';
 import 'package:nfc_manager/nfc_manager.dart';
 
 class NfcService {
-  static const String packageName = 'pv292.fi.muni.cz.med_track';
-
   bool _isSessionActive = false;
   bool _isPaused = false;
-  Future<bool> isNfcAvailable() => NfcManager.instance.isAvailable();
+
+  Future<bool> isNfcAvailable() async {
+    if (kIsWeb) {
+      return false;
+    }
+    return await NfcManager.instance.isAvailable();
+  }
+
   void pauseScanning() => _isPaused = true;
   void resumeScanning() => _isPaused = false;
 
@@ -21,6 +29,11 @@ class NfcService {
     required void Function(String tagName, int count) onDoseMarked,
     required void Function(String error) onError,
   }) async {
+    if (kIsWeb) {
+      onError('NFC is not available on web. Please use the mobile app.');
+      return;
+    }
+
     if (_isSessionActive || !await isNfcAvailable()) return;
 
     _isSessionActive = true;
@@ -41,6 +54,7 @@ class NfcService {
   }
 
   Future<void> stopListening() async {
+    if (kIsWeb) return;
     if (!_isSessionActive) return;
     await NfcManager.instance.stopSession();
     _isSessionActive = false;
@@ -50,6 +64,11 @@ class NfcService {
     required void Function(NfcTag tag) onTagDiscovered,
     required void Function() onError,
   }) async {
+    if (kIsWeb) {
+      onError();
+      return;
+    }
+
     if (_isSessionActive) await stopListening();
 
     _isSessionActive = true;
@@ -70,6 +89,11 @@ class NfcService {
     required void Function(NfcTag tag, String tagId) onSuccess,
     required void Function(String error) onError,
   }) async {
+    if (kIsWeb) {
+      onError('NFC is not available on web. Please use the mobile app.');
+      return;
+    }
+
     if (_isSessionActive) await stopListening();
 
     _isSessionActive = true;
@@ -119,7 +143,7 @@ class NfcService {
         typeNameFormat: NdefTypeNameFormat.nfcExternal,
         type: Uint8List.fromList('android.com:pkg'.codeUnits),
         identifier: Uint8List(0),
-        payload: Uint8List.fromList(packageName.codeUnits),
+        payload: Uint8List.fromList(MedicationConstants.nfcPackageName.codeUnits),
       );
 
       final message = NdefMessage([textRecord, aarRecord]);

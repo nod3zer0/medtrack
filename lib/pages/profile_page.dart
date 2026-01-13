@@ -11,11 +11,11 @@ import 'package:med_track/database/service/user_database_service.dart';
 import 'package:med_track/database/model/app_user.dart';
 import 'package:med_track/pages/nfc_management_page.dart';
 
-import '../components/profile/dialogs/change_password_dialog.dart';
-import '../components/profile/dialogs/delete_account_dialog.dart';
-import '../utils/constants.dart';
-import '../utils/handling_stream_builder.dart';
-import '../utils/snackbar_utils.dart';
+import 'package:med_track/components/profile/dialogs/change_password_dialog.dart';
+import 'package:med_track/components/profile/dialogs/delete_account_dialog.dart';
+import 'package:med_track/utils/constants.dart';
+import 'package:med_track/utils/handling_stream_builder.dart';
+import 'package:med_track/utils/snackbar_utils.dart';
 
 class ProfilePage extends StatelessWidget {
   ProfilePage({super.key});

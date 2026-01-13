@@ -1,5 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:med_track/database/model/entity.dart';
+import 'package:med_track/utils/constants.dart';
 import 'package:uuid/uuid.dart';
 
 part 'dose_event.g.dart';
@@ -61,11 +62,11 @@ bool isTaken(DoseEvent event) => event.takenAt != null;
 bool isMissed(DoseEvent event, [DateTime? now]) {
   now ??= DateTime.now();
   return event.takenAt == null &&
-         now.isAfter(event.scheduledAt.add(const Duration(minutes: 15)));
+         now.isAfter(event.scheduledAt.add(const Duration(minutes: MedicationConstants.doseLateThresholdMinutes)));
 }
 
 bool isUpcoming(DoseEvent event, [DateTime? now]) {
   now ??= DateTime.now();
   return event.takenAt == null &&
-         now.isBefore(event.scheduledAt.add(const Duration(minutes: 15)));
+         now.isBefore(event.scheduledAt.add(const Duration(minutes: MedicationConstants.doseLateThresholdMinutes)));
 }

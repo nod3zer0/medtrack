@@ -108,7 +108,7 @@ flutter run -d <device> --target=lib/main_demo.dart
 
 ## Production setup
 
-Prerequisites: Flutter SDK 3.9.2+ and a Firebase project with **Firestore**
+Prerequisites: Flutter SDK 3.47.9 (the version verified in CI and used for the screenshots) and a Firebase project with **Firestore**
 and **Authentication** (email/password) enabled.
 
 1. Clone the repository and fetch dependencies:

@@ -8,7 +8,8 @@ class _DoseCounts {
 
   _DoseCounts(this.expected, this.taken);
 
-  double get adherencePercent => expected > 0 ? (taken / expected) * 100 : 100.0;
+  double get adherencePercent =>
+      expected > 0 ? (taken / expected) * 100 : 100.0;
 }
 
 /// Calculate expected and taken doses from medication schedules and events.
@@ -20,7 +21,9 @@ _DoseCounts _calculateDoseCounts(
 ) {
   int expectedDoses = 0;
   int takenDoses = 0;
-  final cutoffTime = endDate.subtract(const Duration(minutes: MedicationConstants.doseLateThresholdMinutes));
+  final cutoffTime = endDate.subtract(
+    const Duration(minutes: MedicationConstants.doseLateThresholdMinutes),
+  );
 
   final takenScheduledTimes = <String>{};
   for (final e in events.where((e) => isTaken(e))) {
@@ -35,21 +38,31 @@ _DoseCounts _calculateDoseCounts(
   }
 
   for (final med in medications.where((m) => m.isActive)) {
-    final medStart = med.startDate.isAfter(startDate) ? med.startDate : startDate;
+    final medStart = med.startDate.isAfter(startDate)
+        ? med.startDate
+        : startDate;
     final medEnd = med.endDate != null && med.endDate!.isBefore(endDate)
         ? med.endDate!
         : endDate;
 
-    for (var date = DateTime(medStart.year, medStart.month, medStart.day);
-        date.isBefore(medEnd);
-        date = date.add(const Duration(days: 1))) {
+    for (
+      var date = DateTime(medStart.year, medStart.month, medStart.day);
+      date.isBefore(medEnd);
+      date = date.add(const Duration(days: 1))
+    ) {
       if (!med.scheduleDays.contains(date.weekday)) continue;
 
       for (final timeStr in med.scheduleTimes) {
         final parts = timeStr.split(':');
         final hour = int.parse(parts[0]);
         final minute = int.parse(parts[1]);
-        final scheduledTime = DateTime(date.year, date.month, date.day, hour, minute);
+        final scheduledTime = DateTime(
+          date.year,
+          date.month,
+          date.day,
+          hour,
+          minute,
+        );
 
         if (scheduledTime.isBefore(cutoffTime)) {
           expectedDoses++;
@@ -64,7 +77,8 @@ _DoseCounts _calculateDoseCounts(
   return _DoseCounts(expectedDoses, takenDoses);
 }
 
-String _dateTimeKey(DateTime dt) => '${dt.year}-${dt.month}-${dt.day}-${dt.hour}-${dt.minute}';
+String _dateTimeKey(DateTime dt) =>
+    '${dt.year}-${dt.month}-${dt.day}-${dt.hour}-${dt.minute}';
 
 double calculateAdherence(
   List<DoseEvent> events,
@@ -72,8 +86,13 @@ double calculateAdherence(
   List<Medication> medications,
 ) {
   final now = DateTime.now();
-  final startDate = now.subtract(Duration(days: days));
-  return _calculateDoseCounts(events, startDate, now, medications).adherencePercent;
+  final startDate = now.subtract(Duration(days: days - 1));
+  return _calculateDoseCounts(
+    events,
+    startDate,
+    now,
+    medications,
+  ).adherencePercent;
 }
 
 String formatAdherence(
@@ -82,7 +101,7 @@ String formatAdherence(
   List<Medication> medications,
 ) {
   final now = DateTime.now();
-  final startDate = now.subtract(Duration(days: days));
+  final startDate = now.subtract(Duration(days: days - 1));
   final counts = _calculateDoseCounts(allEvents, startDate, now, medications);
   return '${counts.adherencePercent.toStringAsFixed(0)}% (${counts.taken}/${counts.expected} doses)';
 }
@@ -95,12 +114,14 @@ int calculateStreak(List<DoseEvent> events, List<Medication> medications) {
   if (activeMeds.isEmpty) return 0;
 
   final earliestStart = activeMeds
-      .map((m) => DateTime(m.startDate.year, m.startDate.month, m.startDate.day))
+      .map(
+        (m) => DateTime(m.startDate.year, m.startDate.month, m.startDate.day),
+      )
       .reduce((a, b) => a.isBefore(b) ? a : b);
 
   final takenScheduledTimes = {
     for (final e in events.where((e) => isTaken(e)))
-      _dateTimeKey(e.scheduledAt)
+      _dateTimeKey(e.scheduledAt),
   };
 
   int streak = 0;
@@ -108,7 +129,10 @@ int calculateStreak(List<DoseEvent> events, List<Medication> medications) {
 
   while (!checkDate.isBefore(earliestStart)) {
     final dayResult = _checkDayCompletion(
-      checkDate, activeMeds, takenScheduledTimes, now,
+      checkDate,
+      activeMeds,
+      takenScheduledTimes,
+      now,
     );
 
     if (dayResult == _DayResult.missed) break;
@@ -129,13 +153,23 @@ _DayResult _checkDayCompletion(
   DateTime now,
 ) {
   bool dayHasDoses = false;
-  final cutoff = now.subtract(const Duration(minutes: MedicationConstants.doseLateThresholdMinutes));
+  final cutoff = now.subtract(
+    const Duration(minutes: MedicationConstants.doseLateThresholdMinutes),
+  );
 
   for (final med in meds) {
-    final medStart = DateTime(med.startDate.year, med.startDate.month, med.startDate.day);
+    final medStart = DateTime(
+      med.startDate.year,
+      med.startDate.month,
+      med.startDate.day,
+    );
     if (date.isBefore(medStart)) continue;
     if (med.endDate != null) {
-      final medEnd = DateTime(med.endDate!.year, med.endDate!.month, med.endDate!.day);
+      final medEnd = DateTime(
+        med.endDate!.year,
+        med.endDate!.month,
+        med.endDate!.day,
+      );
       if (date.isAfter(medEnd)) continue;
     }
     if (!med.scheduleDays.contains(date.weekday)) continue;
@@ -143,8 +177,11 @@ _DayResult _checkDayCompletion(
     for (final timeStr in med.scheduleTimes) {
       final parts = timeStr.split(':');
       final scheduledTime = DateTime(
-        date.year, date.month, date.day,
-        int.parse(parts[0]), int.parse(parts[1]),
+        date.year,
+        date.month,
+        date.day,
+        int.parse(parts[0]),
+        int.parse(parts[1]),
       );
 
       if (scheduledTime.isAfter(cutoff)) continue;

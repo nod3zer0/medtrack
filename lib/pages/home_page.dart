@@ -91,11 +91,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       },
       onError: (error) {
         if (mounted && !error.contains('Unknown')) {
-          showSnackBar(
-            context,
-            error,
-            backgroundColor: AppColors.warning,
-          );
+          showSnackBar(context, error, backgroundColor: AppColors.warning);
         }
       },
     );

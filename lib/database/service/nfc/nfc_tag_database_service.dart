@@ -5,11 +5,11 @@ import 'package:med_track/utils/nfc_tag_formatter.dart';
 
 class NfcTagDatabaseService extends FirestoreRepository<NfcTag> {
   NfcTagDatabaseService()
-      : super(
-          collectionPath: 'nfc_tags',
-          fromJson: (json, id) => NfcTag.fromJson(json, id: id),
-          toJson: (tag) => tag.toJson(),
-        );
+    : super(
+        collectionPath: 'nfc_tags',
+        fromJson: (json, id) => NfcTag.fromJson(json, id: id),
+        toJson: (tag) => tag.toJson(),
+      );
 
   Future<List<NfcTag>> getUserTags(String userId) async {
     final query = await FirebaseFirestore.instance
@@ -101,10 +101,7 @@ class NfcTagDatabaseService extends FirestoreRepository<NfcTag> {
     final tag = await get(tagId);
     if (tag == null) return;
 
-    final updatedTag = tag.copyWith(
-      name: newName,
-      updatedAt: DateTime.now(),
-    );
+    final updatedTag = tag.copyWith(name: newName, updatedAt: DateTime.now());
     await update(tagId, updatedTag);
   }
 }

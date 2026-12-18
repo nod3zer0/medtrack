@@ -20,7 +20,9 @@ class NotificationService {
   static Future<void> initialize() async {
     if (_initialized) return;
 
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
     const initSettings = InitializationSettings(android: androidSettings);
 
     await _notifications.initialize(initSettings);
@@ -35,8 +37,10 @@ class NotificationService {
       showBadge: true,
     );
 
-    final androidPlugin = _notifications.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final androidPlugin = _notifications
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
 
     await androidPlugin?.createNotificationChannel(androidChannel);
 
@@ -44,8 +48,10 @@ class NotificationService {
   }
 
   static Future<bool> requestPermission() async {
-    final android = _notifications.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final android = _notifications
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
 
     if (android != null) {
       final notifGranted = await android.requestNotificationsPermission();
@@ -56,8 +62,10 @@ class NotificationService {
   }
 
   static Future<bool> canScheduleExactAlarms() async {
-    final android = _notifications.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final android = _notifications
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     if (android != null) {
       return await android.canScheduleExactNotifications() ?? false;
     }
@@ -96,8 +104,9 @@ class NotificationService {
         return;
       }
 
-      final lastSchedule =
-          DateTime.fromMillisecondsSinceEpoch(lastScheduleTime);
+      final lastSchedule = DateTime.fromMillisecondsSinceEpoch(
+        lastScheduleTime,
+      );
       final daysSince = DateTime.now().difference(lastSchedule).inDays;
 
       if (daysSince >= _rescheduleThresholdDays) {

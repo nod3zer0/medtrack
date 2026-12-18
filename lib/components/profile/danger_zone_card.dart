@@ -39,7 +39,7 @@ class DangerZoneCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             Text(
               'Once you delete your account, there is no going back. Please be certain.',
-              style: TextStyle(color: AppColors.textTertiary)
+              style: TextStyle(color: AppColors.textTertiary),
             ),
             const SizedBox(height: AppSpacing.md),
             SecondaryOutlineButton(

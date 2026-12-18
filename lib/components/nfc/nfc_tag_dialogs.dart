@@ -166,9 +166,7 @@ class NfcTagDialogs {
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.danger,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             child: const Text('Delete'),
           ),
         ],
@@ -190,7 +188,9 @@ class NfcTagDialogs {
 
     var medications = await medicationService.getUserMedications(userId);
     final selectedMedicationIds = Set<String>.from(
-      medications.where((med) => med.nfcTagIds.contains(tag.id)).map((med) => med.id),
+      medications
+          .where((med) => med.nfcTagIds.contains(tag.id))
+          .map((med) => med.id),
     );
 
     if (!context.mounted) return;
@@ -231,21 +231,31 @@ class NfcTagDialogs {
                       onChanged: (checked) async {
                         if (checked == true) {
                           selectedMedicationIds.add(med.id);
-                          final updatedTagIds = List<String>.from(med.nfcTagIds)..add(tag.id);
-                          final updatedMed = med.copyWith(nfcTagIds: updatedTagIds);
+                          final updatedTagIds = List<String>.from(med.nfcTagIds)
+                            ..add(tag.id);
+                          final updatedMed = med.copyWith(
+                            nfcTagIds: updatedTagIds,
+                          );
                           await medicationService.update(med.id, updatedMed);
 
-                          final medIndex = medications.indexWhere((m) => m.id == med.id);
+                          final medIndex = medications.indexWhere(
+                            (m) => m.id == med.id,
+                          );
                           if (medIndex != -1) {
                             medications[medIndex] = updatedMed;
                           }
                         } else {
                           selectedMedicationIds.remove(med.id);
-                          final updatedTagIds = List<String>.from(med.nfcTagIds)..remove(tag.id);
-                          final updatedMed = med.copyWith(nfcTagIds: updatedTagIds);
+                          final updatedTagIds = List<String>.from(med.nfcTagIds)
+                            ..remove(tag.id);
+                          final updatedMed = med.copyWith(
+                            nfcTagIds: updatedTagIds,
+                          );
                           await medicationService.update(med.id, updatedMed);
 
-                          final medIndex = medications.indexWhere((m) => m.id == med.id);
+                          final medIndex = medications.indexWhere(
+                            (m) => m.id == med.id,
+                          );
                           if (medIndex != -1) {
                             medications[medIndex] = updatedMed;
                           }
@@ -292,47 +302,56 @@ class NfcTagDialogs {
               ),
               const SizedBox(height: AppSpacing.md),
               ListTile(
-              leading: const Icon(Icons.edit),
-              title: const Text('Rename'),
-              onTap: () async {
-                Navigator.of(ctx).pop();
+                leading: const Icon(Icons.edit),
+                title: const Text('Rename'),
+                onTap: () async {
+                  Navigator.of(ctx).pop();
 
-                final newName = await showRenameTagDialog(context, tag.name);
-                if (newName != null && newName != tag.name) {
-                  await nfcTagService.update(tag.id, tag.copyWith(name: newName));
-
-                  if (context.mounted) {
-                    showSnackBar(
-                      context,
-                      'Tag renamed to "$newName"',
-                      backgroundColor: AppColors.success,
+                  final newName = await showRenameTagDialog(context, tag.name);
+                  if (newName != null && newName != tag.name) {
+                    await nfcTagService.update(
+                      tag.id,
+                      tag.copyWith(name: newName),
                     );
-                    onUpdated();
-                  }
-                }
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.delete, color: AppColors.danger),
-              title: Text('Delete', style: TextStyle(color: AppColors.danger)),
-              onTap: () async {
-                Navigator.of(ctx).pop();
 
-                final confirmed = await showDeleteTagDialog(context, tag.name);
-                if (confirmed) {
-                  await nfcTagService.delete(tag.id);
-
-                  if (context.mounted) {
-                    showSnackBar(
-                      context,
-                      'Tag "${tag.name}" deleted',
-                      backgroundColor: AppColors.success,
-                    );
-                    onUpdated();
+                    if (context.mounted) {
+                      showSnackBar(
+                        context,
+                        'Tag renamed to "$newName"',
+                        backgroundColor: AppColors.success,
+                      );
+                      onUpdated();
+                    }
                   }
-                }
-              },
-            ),
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.delete, color: AppColors.danger),
+                title: Text(
+                  'Delete',
+                  style: TextStyle(color: AppColors.danger),
+                ),
+                onTap: () async {
+                  Navigator.of(ctx).pop();
+
+                  final confirmed = await showDeleteTagDialog(
+                    context,
+                    tag.name,
+                  );
+                  if (confirmed) {
+                    await nfcTagService.delete(tag.id);
+
+                    if (context.mounted) {
+                      showSnackBar(
+                        context,
+                        'Tag "${tag.name}" deleted',
+                        backgroundColor: AppColors.success,
+                      );
+                      onUpdated();
+                    }
+                  }
+                },
+              ),
             ],
           ),
         ),

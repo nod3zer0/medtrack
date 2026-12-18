@@ -7,7 +7,6 @@ class UserStatsCard extends StatelessWidget {
   final String thisMonth;
   final String daysStreak;
 
-
   const UserStatsCard({
     super.key,
     required this.thisWeek,
@@ -17,9 +16,8 @@ class UserStatsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     final rows = <(String, String)>[
-      ('This week', thisWeek ),
+      ('This week', thisWeek),
       ('This month', thisMonth),
       ('Days streak', daysStreak),
     ];

@@ -270,15 +270,17 @@ class DoseEventDatabaseService extends FirestoreRepository<DoseEvent> {
 
     return query.docs
         .map((doc) => DoseEvent.fromJson(doc.data(), id: doc.id))
-        .where((event) =>
-            !event.scheduledAt.isBefore(startDate) &&
-            !event.scheduledAt.isAfter(endDate))
+        .where(
+          (event) =>
+              !event.scheduledAt.isBefore(startDate) &&
+              !event.scheduledAt.isAfter(endDate),
+        )
         .toList();
   }
 
   Future<void> createBatch(List<DoseEvent> events) async {
     if (events.isEmpty) return;
-    
+
     final batch = FirebaseFirestore.instance.batch();
     final collection = FirebaseFirestore.instance.collection('dose_events');
 

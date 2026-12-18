@@ -11,13 +11,14 @@ class AuthService {
 
   User? get user => _firebaseAuth.currentUser;
 
-  Stream<AppUser?> get currentUserStream => _firebaseAuth.authStateChanges().switchMap((firebaseUser){
+  Stream<AppUser?> get currentUserStream =>
+      _firebaseAuth.authStateChanges().switchMap((firebaseUser) {
         if (firebaseUser == null) {
           return Stream.value(null);
         } else {
           return _userDbService.observe(firebaseUser.uid);
         }
-  });
+      });
 
   Future<UserCredential> signIn({
     required String email,

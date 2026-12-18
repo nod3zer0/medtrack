@@ -4,7 +4,9 @@ import 'package:med_track/database/ioc/ioc_container.dart';
 import 'package:med_track/database/service/nfc/nfc_service.dart';
 
 class NfcBackgroundChannel {
-  static const MethodChannel _channel = MethodChannel('med_track/nfc_background');
+  static const MethodChannel _channel = MethodChannel(
+    'med_track/nfc_background',
+  );
 
   static void initialize() {
     _channel.setMethodCallHandler(_handleMethod);
@@ -29,4 +31,3 @@ class NfcBackgroundChannel {
     } catch (_) {}
   }
 }
-

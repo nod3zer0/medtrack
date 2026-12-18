@@ -24,12 +24,16 @@ class Validators {
 
   static String? username(String? username) {
     if (username == null || username.isEmpty) return 'Username is required';
-    if (username.length > 50) return 'Username cannot be longer than 50 characters';
+    if (username.length > 50) {
+      return 'Username cannot be longer than 50 characters';
+    }
     return null;
   }
 
   static String? confirmPassword(String password, String? confirmPassword) {
-    if (confirmPassword == null || confirmPassword.isEmpty) return 'Please confirm your password';
+    if (confirmPassword == null || confirmPassword.isEmpty) {
+      return 'Please confirm your password';
+    }
     if (password != confirmPassword) return 'Passwords do not match';
     return null;
   }

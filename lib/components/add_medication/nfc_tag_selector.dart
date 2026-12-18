@@ -33,35 +33,37 @@ class NfcTagSelector extends StatelessWidget {
     if (selectedTags.isNotEmpty) {
       return Column(
         children: [
-          ...selectedTags.map((tag) => Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: AppCard(
-              child: Row(
-                children: [
-                  const NfcIconContainer(),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          tag.name,
-                          style: AppTextStyles.bodyMediumSemiBold,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'NFC Tag',
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: AppColors.success,
+          ...selectedTags.map(
+            (tag) => Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: AppCard(
+                child: Row(
+                  children: [
+                    const NfcIconContainer(),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            tag.name,
+                            style: AppTextStyles.bodyMediumSemiBold,
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 4),
+                          Text(
+                            'NFC Tag',
+                            style: AppTextStyles.bodySmall.copyWith(
+                              color: AppColors.success,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          )),
+          ),
           OutlinedButton.icon(
             onPressed: isScanning ? null : onShowPicker,
             icon: const Icon(Icons.edit),

@@ -21,9 +21,7 @@ class SecondaryOutlineButton extends StatelessWidget {
 
     final buttonStyle = AppButtonStyles.primaryOutlinedButton.copyWith(
       foregroundColor: WidgetStateProperty.all<Color>(c),
-      side: WidgetStateProperty.all<BorderSide>(
-        BorderSide(color: c, width: 2),
-      ),
+      side: WidgetStateProperty.all<BorderSide>(BorderSide(color: c, width: 2)),
       shape: WidgetStateProperty.all<RoundedRectangleBorder>(
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),

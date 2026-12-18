@@ -18,10 +18,7 @@ class UserInfoCard extends StatelessWidget {
         children: [
           Text(name, style: AppTextStyles.heading3),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            email,
-            style: TextStyle(color: AppColors.textSecondary),
-          ),
+          Text(email, style: TextStyle(color: AppColors.textSecondary)),
         ],
       ),
     );

@@ -5,11 +5,11 @@ import 'package:med_track/database/repository/firestore_repository.dart';
 
 class UserDatabaseService extends FirestoreRepository<AppUser> {
   UserDatabaseService()
-      : super(
-    collectionPath: 'users',
-    fromJson: (json, id) => AppUser.fromJson(json),
-    toJson: (user) => user.toJson(),
-  );
+    : super(
+        collectionPath: 'users',
+        fromJson: (json, id) => AppUser.fromJson(json),
+        toJson: (user) => user.toJson(),
+      );
 
   Future<AppUser?> findByEmail(String email) async {
     final query = await FirebaseFirestore.instance

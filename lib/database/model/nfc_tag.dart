@@ -24,9 +24,9 @@ class NfcTag implements IEntity {
     required this.medicationIds,
     DateTime? createdAt,
     DateTime? updatedAt,
-  })  : id = id ?? const Uuid().v4(),
-        createdAt = createdAt ?? DateTime.now(),
-        updatedAt = updatedAt ?? DateTime.now();
+  }) : id = id ?? const Uuid().v4(),
+       createdAt = createdAt ?? DateTime.now(),
+       updatedAt = updatedAt ?? DateTime.now();
 
   factory NfcTag.fromJson(Map<String, dynamic> json, {String? id}) {
     final tag = _$NfcTagFromJson(json);

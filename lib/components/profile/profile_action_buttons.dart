@@ -20,11 +20,23 @@ class ProfileActionButtons extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SecondaryOutlineButton(label: 'Change Password', onPressed: onChangePassword, icon: const Icon(Icons.lock)),
+        SecondaryOutlineButton(
+          label: 'Change Password',
+          onPressed: onChangePassword,
+          icon: const Icon(Icons.lock),
+        ),
         const SizedBox(height: AppSpacing.md),
-        SecondaryOutlineButton(label: 'Manage NFC Tags', onPressed: onManageNfcTags, icon: const Icon(Icons.nfc)),
+        SecondaryOutlineButton(
+          label: 'Manage NFC Tags',
+          onPressed: onManageNfcTags,
+          icon: const Icon(Icons.nfc),
+        ),
         const SizedBox(height: AppSpacing.md),
-        PrimaryGradientButton(label: 'Logout', onPressed: onLogout, icon: const Icon(Icons.logout)),
+        PrimaryGradientButton(
+          label: 'Logout',
+          onPressed: onLogout,
+          icon: const Icon(Icons.logout),
+        ),
       ],
     );
   }

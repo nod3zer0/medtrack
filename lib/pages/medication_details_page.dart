@@ -22,10 +22,7 @@ class MedicationDetailPage extends StatelessWidget {
   final _medicationService = get<MedicationDatabaseService>();
   final _doseEventService = get<DoseEventDatabaseService>();
 
-  MedicationDetailPage({
-    super.key,
-    required this.medication,
-  });
+  MedicationDetailPage({super.key, required this.medication});
 
   Future<void> _handleDelete(BuildContext context) async {
     final confirmed = await _showDeleteDialog(context, medication.name);
@@ -86,11 +83,12 @@ class MedicationDetailPage extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xl),
                   HandlingStreamBuilder<List<DoseEvent>>(
                     stream: _doseEventService
-                        .observeMedicationEventsTodayAndEarlier(
-                          medication.id,
-                        ),
+                        .observeMedicationEventsTodayAndEarlier(medication.id),
                     builder: (events) {
-                      final eventsWithVirtual = _addVirtualMissedDoses(events, medication);
+                      final eventsWithVirtual = _addVirtualMissedDoses(
+                        events,
+                        medication,
+                      );
                       return DoseHistoryCard(events: eventsWithVirtual);
                     },
                   ),
@@ -126,7 +124,11 @@ class MedicationDetailPage extends StatelessWidget {
   ) {
     final now = DateTime.now();
     final endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59);
-    final sevenDaysAgo = DateTime(now.year, now.month, now.day).subtract(const Duration(days: MedicationConstants.scheduleLookAheadDays));
+    final sevenDaysAgo = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(const Duration(days: MedicationConstants.scheduleLookAheadDays));
 
     final recentExistingEvents = existingEvents
         .where((e) => e.scheduledAt.isAfter(sevenDaysAgo))
@@ -138,14 +140,26 @@ class MedicationDetailPage extends StatelessWidget {
     }
 
     final virtualEvents = <DoseEvent>[];
-    final medStart = DateTime(med.startDate.year, med.startDate.month, med.startDate.day);
+    final medStart = DateTime(
+      med.startDate.year,
+      med.startDate.month,
+      med.startDate.day,
+    );
     final startDate = medStart.isAfter(sevenDaysAgo) ? medStart : sevenDaysAgo;
 
-    for (var date = startDate; date.isBefore(endOfToday); date = date.add(const Duration(days: 1))) {
+    for (
+      var date = startDate;
+      date.isBefore(endOfToday);
+      date = date.add(const Duration(days: 1))
+    ) {
       if (!med.scheduleDays.contains(date.weekday)) continue;
 
       if (med.endDate != null) {
-        final medEnd = DateTime(med.endDate!.year, med.endDate!.month, med.endDate!.day);
+        final medEnd = DateTime(
+          med.endDate!.year,
+          med.endDate!.month,
+          med.endDate!.day,
+        );
         if (date.isAfter(medEnd)) break;
       }
 
@@ -153,17 +167,33 @@ class MedicationDetailPage extends StatelessWidget {
         final parts = timeStr.split(':');
         final hour = int.parse(parts[0]);
         final minute = int.parse(parts[1]);
-        final scheduledTime = DateTime(date.year, date.month, date.day, hour, minute);
+        final scheduledTime = DateTime(
+          date.year,
+          date.month,
+          date.day,
+          hour,
+          minute,
+        );
 
-        if (scheduledTime.isAfter(now.subtract(const Duration(minutes: MedicationConstants.doseLateThresholdMinutes)))) continue;
+        if (scheduledTime.isAfter(
+          now.subtract(
+            const Duration(
+              minutes: MedicationConstants.doseLateThresholdMinutes,
+            ),
+          ),
+        )) {
+          continue;
+        }
 
         if (!existingScheduledTimes.contains(_timeKey(scheduledTime))) {
-          virtualEvents.add(DoseEvent(
-            userId: med.userId,
-            medicationId: med.id,
-            scheduledAt: scheduledTime,
-            takenAt: null,
-          ));
+          virtualEvents.add(
+            DoseEvent(
+              userId: med.userId,
+              medicationId: med.id,
+              scheduledAt: scheduledTime,
+              takenAt: null,
+            ),
+          );
         }
       }
     }
@@ -174,7 +204,8 @@ class MedicationDetailPage extends StatelessWidget {
     return allEvents.take(10).toList();
   }
 
-  String _timeKey(DateTime dt) => '${dt.year}-${dt.month}-${dt.day}-${dt.hour}-${dt.minute}';
+  String _timeKey(DateTime dt) =>
+      '${dt.year}-${dt.month}-${dt.day}-${dt.hour}-${dt.minute}';
 
   Future<bool> _showDeleteDialog(BuildContext context, String name) async {
     final ok = await showDialog<bool>(

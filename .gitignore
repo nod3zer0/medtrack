@@ -46,3 +46,9 @@ app.*.map.json
 
 # gradle
 packages/nfc_manager/example/android/.gradle/*
+
+# Firebase configuration is generated locally, never committed.
+android/app/google-services.json
+lib/firebase_options.dart
+firebase.json
+.env

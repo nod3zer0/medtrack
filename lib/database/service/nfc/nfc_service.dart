@@ -114,7 +114,9 @@ class NfcService {
         final writeSuccess = await writeAppLaunchRecord(tag, tagId);
         if (!writeSuccess) {
           await stopListening();
-          onError('Failed to write to tag. Make sure tag is writable and try again.');
+          onError(
+            'Failed to write to tag. Make sure tag is writable and try again.',
+          );
           return;
         }
 
@@ -143,7 +145,9 @@ class NfcService {
         typeNameFormat: NdefTypeNameFormat.nfcExternal,
         type: Uint8List.fromList('android.com:pkg'.codeUnits),
         identifier: Uint8List(0),
-        payload: Uint8List.fromList(MedicationConstants.nfcPackageName.codeUnits),
+        payload: Uint8List.fromList(
+          MedicationConstants.nfcPackageName.codeUnits,
+        ),
       );
 
       final message = NdefMessage([textRecord, aarRecord]);
@@ -171,7 +175,9 @@ class NfcService {
 
       final medService = get<MedicationDatabaseService>();
       final medications = await medService.getUserMedications(userId);
-      final assigned = medications.where((m) => m.nfcTagIds.contains(tag!.id)).toList();
+      final assigned = medications
+          .where((m) => m.nfcTagIds.contains(tag!.id))
+          .toList();
 
       if (assigned.isEmpty) {
         return DoseResult.failure('No medications on tag "${tag.name}"');
@@ -215,7 +221,13 @@ class NfcService {
       final hour = int.parse(parts[0]);
       final minute = int.parse(parts[1]);
 
-      final doseTime = DateTime(today.year, today.month, today.day, hour, minute);
+      final doseTime = DateTime(
+        today.year,
+        today.month,
+        today.day,
+        hour,
+        minute,
+      );
 
       if (doseTime.isBefore(now)) {
         if (latestDose == null || doseTime.isAfter(latestDose)) {

@@ -35,7 +35,9 @@ class TimeSelector extends StatelessWidget {
                     child: InputDecorator(
                       decoration: InputDecoration(
                         contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 16),
+                          horizontal: 12,
+                          vertical: 16,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -46,8 +48,10 @@ class TimeSelector extends StatelessWidget {
                 ),
                 if (selectedTimes.length > 1)
                   IconButton(
-                    icon: Icon(Icons.remove_circle_outline,
-                        color: AppColors.danger),
+                    icon: Icon(
+                      Icons.remove_circle_outline,
+                      color: AppColors.danger,
+                    ),
                     onPressed: () => onRemoveTime(idx),
                   ),
               ],

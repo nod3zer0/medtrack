@@ -169,17 +169,36 @@ class _HistoryPageState extends State<HistoryPage> {
     final virtualEvents = <DoseEvent>[];
 
     for (final med in medications.where((m) => m.isActive)) {
-      final medStart = DateTime(med.startDate.year, med.startDate.month, med.startDate.day);
+      final medStart = DateTime(
+        med.startDate.year,
+        med.startDate.month,
+        med.startDate.day,
+      );
       final today = DateTime(now.year, now.month, now.day);
-      final startDate = medStart.isAfter(today.subtract(const Duration(days: MedicationConstants.historyDefaultDays)))
+      final startDate =
+          medStart.isAfter(
+            today.subtract(
+              const Duration(days: MedicationConstants.historyDefaultDays),
+            ),
+          )
           ? medStart
-          : today.subtract(const Duration(days: MedicationConstants.historyDefaultDays));
+          : today.subtract(
+              const Duration(days: MedicationConstants.historyDefaultDays),
+            );
 
-      for (var date = startDate; date.isBefore(endOfToday); date = date.add(const Duration(days: 1))) {
+      for (
+        var date = startDate;
+        date.isBefore(endOfToday);
+        date = date.add(const Duration(days: 1))
+      ) {
         if (!med.scheduleDays.contains(date.weekday)) continue;
 
         if (med.endDate != null) {
-          final medEnd = DateTime(med.endDate!.year, med.endDate!.month, med.endDate!.day);
+          final medEnd = DateTime(
+            med.endDate!.year,
+            med.endDate!.month,
+            med.endDate!.day,
+          );
           if (date.isAfter(medEnd)) break;
         }
 
@@ -187,17 +206,33 @@ class _HistoryPageState extends State<HistoryPage> {
           final parts = timeStr.split(':');
           final hour = int.parse(parts[0]);
           final minute = int.parse(parts[1]);
-          final scheduledTime = DateTime(date.year, date.month, date.day, hour, minute);
+          final scheduledTime = DateTime(
+            date.year,
+            date.month,
+            date.day,
+            hour,
+            minute,
+          );
 
-          if (scheduledTime.isAfter(now.subtract(const Duration(minutes: MedicationConstants.doseLateThresholdMinutes)))) continue;
+          if (scheduledTime.isAfter(
+            now.subtract(
+              const Duration(
+                minutes: MedicationConstants.doseLateThresholdMinutes,
+              ),
+            ),
+          )) {
+            continue;
+          }
 
           if (!existingScheduledTimes.contains(_timeKey(scheduledTime))) {
-            virtualEvents.add(DoseEvent(
-              userId: med.userId,
-              medicationId: med.id,
-              scheduledAt: scheduledTime,
-              takenAt: null,
-            ));
+            virtualEvents.add(
+              DoseEvent(
+                userId: med.userId,
+                medicationId: med.id,
+                scheduledAt: scheduledTime,
+                takenAt: null,
+              ),
+            );
           }
         }
       }
@@ -206,15 +241,20 @@ class _HistoryPageState extends State<HistoryPage> {
     return [...existingEvents, ...virtualEvents];
   }
 
-  String _timeKey(DateTime dt) => '${dt.year}-${dt.month}-${dt.day}-${dt.hour}-${dt.minute}';
+  String _timeKey(DateTime dt) =>
+      '${dt.year}-${dt.month}-${dt.day}-${dt.hour}-${dt.minute}';
 
   Map<DateTime, List<DoseEvent>> _groupEventsByDay(List<DoseEvent> events) {
     final now = DateTime.now();
     final endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59);
 
-    final pastEvents = events.where((e) =>
-      e.scheduledAt.isBefore(endOfToday) || e.scheduledAt.isAtSameMomentAs(endOfToday)
-    ).toList();
+    final pastEvents = events
+        .where(
+          (e) =>
+              e.scheduledAt.isBefore(endOfToday) ||
+              e.scheduledAt.isAtSameMomentAs(endOfToday),
+        )
+        .toList();
 
     return groupBy(pastEvents, (DoseEvent event) {
       final date = event.scheduledAt;

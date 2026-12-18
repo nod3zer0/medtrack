@@ -66,7 +66,8 @@ class ProfilePage extends StatelessWidget {
                     onChangePassword: () =>
                         _showChangePasswordDialog(context, user),
                     onManageNfcTags: () => _navigateToNfcManagement(context),
-                    onDeleteAccount: () => _showDeleteAccountDialog(context, user),
+                    onDeleteAccount: () =>
+                        _showDeleteAccountDialog(context, user),
                     onToggleNotifications: (value) =>
                         _onToggleNotifications(context, user, value),
                     onReminderChanged: (minutes) =>
@@ -92,13 +93,19 @@ class ProfilePage extends StatelessWidget {
 
       if (value) {
         await NotificationService.requestPermission();
-        await NotificationService.scheduleForUser(user.id!, user.reminderMinutes);
+        await NotificationService.scheduleForUser(
+          user.id!,
+          user.reminderMinutes,
+        );
       } else {
         await NotificationService.cancelAll();
       }
 
       if (context.mounted) {
-        showSnackBar(context, value ? 'Notifications enabled' : 'Notifications disabled');
+        showSnackBar(
+          context,
+          value ? 'Notifications enabled' : 'Notifications disabled',
+        );
       }
     } catch (e) {
       if (context.mounted) {
@@ -121,7 +128,9 @@ class ProfilePage extends StatelessWidget {
       }
 
       if (context.mounted) {
-        final msg = minutes == 0 ? 'Reminder set to dose time' : 'Reminder set to $minutes min before';
+        final msg = minutes == 0
+            ? 'Reminder set to dose time'
+            : 'Reminder set to $minutes min before';
         showSnackBar(context, msg);
       }
     } catch (e) {

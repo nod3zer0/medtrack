@@ -88,11 +88,7 @@ class _NfcManagementPageState extends State<NfcManagementPage> {
       },
       onError: (error) {
         if (mounted) {
-          showSnackBar(
-            context,
-            error,
-            backgroundColor: AppColors.danger,
-          );
+          showSnackBar(context, error, backgroundColor: AppColors.danger);
           setState(() => _isScanning = false);
         }
       },
@@ -119,7 +115,10 @@ class _NfcManagementPageState extends State<NfcManagementPage> {
 
     if (existingTag != null) {
       // Tag already registered
-      showSnackBar(context, 'This tag is already registered as "${existingTag.name}"');
+      showSnackBar(
+        context,
+        'This tag is already registered as "${existingTag.name}"',
+      );
       await NfcTagDialogs.showTagOptionsDialog(
         context,
         existingTag,
@@ -130,27 +129,29 @@ class _NfcManagementPageState extends State<NfcManagementPage> {
       final newTag = await NfcTagDialogs.showNameNewTagDialog(
         context,
         tagId,
-        initialMedicationIds: widget.medication != null ? [widget.medication!.id] : [],
+        initialMedicationIds: widget.medication != null
+            ? [widget.medication!.id]
+            : [],
       );
 
       if (newTag != null && mounted) {
-        showSnackBar(context, 'Tag registered successfully!', backgroundColor: AppColors.success);
+        showSnackBar(
+          context,
+          'Tag registered successfully!',
+          backgroundColor: AppColors.success,
+        );
         _loadUserData();
       }
     }
-    
+
     // Stop NFC session after dialog closes to prevent Android from reading AAR
     await _nfcService.stopListening();
   }
 
-
-
   void _showManageTagPage(NfcTag tag) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (ctx) => ManageNfcTagPage(tag: tag),
-      ),
-    ).then((_) => _loadUserData());
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (ctx) => ManageNfcTagPage(tag: tag)))
+        .then((_) => _loadUserData());
   }
 
   @override
@@ -177,9 +178,7 @@ class _NfcManagementPageState extends State<NfcManagementPage> {
                           Icon(Icons.error, color: AppColors.danger),
                           const SizedBox(width: AppSpacing.md),
                           const Expanded(
-                            child: Text(
-                              'NFC is not available on this device',
-                            ),
+                            child: Text('NFC is not available on this device'),
                           ),
                         ],
                       ),
@@ -197,10 +196,7 @@ class _NfcManagementPageState extends State<NfcManagementPage> {
                           : const Icon(Icons.nfc, color: Colors.white),
                     ),
                     const SizedBox(height: AppSpacing.xxl),
-                    Text(
-                      'Your NFC Tags',
-                      style: AppTextStyles.heading2,
-                    ),
+                    Text('Your NFC Tags', style: AppTextStyles.heading2),
                     const SizedBox(height: AppSpacing.md),
                     if (_userTags.isEmpty)
                       const AppCard(
@@ -215,9 +211,7 @@ class _NfcManagementPageState extends State<NfcManagementPage> {
                             .where((m) => m.nfcTagIds.contains(tag.id))
                             .toList();
                         return Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: AppSpacing.md,
-                          ),
+                          padding: const EdgeInsets.only(bottom: AppSpacing.md),
                           child: NfcTagCard(
                             tag: tag,
                             subtitle: medications.isEmpty
@@ -281,12 +275,14 @@ class _ManageNfcTagPageState extends State<ManageNfcTagPage> {
 
     if (isAssigned) {
       // Remove tag from medication
-      final updatedTagIds = List<String>.from(medication.nfcTagIds)..remove(_tag.id);
+      final updatedTagIds = List<String>.from(medication.nfcTagIds)
+        ..remove(_tag.id);
       final updatedMed = medication.copyWith(nfcTagIds: updatedTagIds);
       await _medicationService.update(medicationId, updatedMed);
     } else {
       // Add tag to medication
-      final updatedTagIds = List<String>.from(medication.nfcTagIds)..add(_tag.id);
+      final updatedTagIds = List<String>.from(medication.nfcTagIds)
+        ..add(_tag.id);
       final updatedMed = medication.copyWith(nfcTagIds: updatedTagIds);
       await _medicationService.update(medicationId, updatedMed);
     }
@@ -311,7 +307,10 @@ class _ManageNfcTagPageState extends State<ManageNfcTagPage> {
   }
 
   Future<void> _deleteTag() async {
-    final confirmed = await NfcTagDialogs.showDeleteTagDialog(context, _tag.name);
+    final confirmed = await NfcTagDialogs.showDeleteTagDialog(
+      context,
+      _tag.name,
+    );
 
     if (confirmed) {
       await _nfcTagService.delete(_tag.id);
@@ -338,10 +337,7 @@ class _ManageNfcTagPageState extends State<ManageNfcTagPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    'Assign Medications',
-                    style: AppTextStyles.heading2,
-                  ),
+                  Text('Assign Medications', style: AppTextStyles.heading2),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     'Select which medications should be marked as taken when this tag is scanned',
@@ -383,10 +379,7 @@ class _ManageNfcTagPageState extends State<ManageNfcTagPage> {
                       );
                     }),
                   const SizedBox(height: AppSpacing.xxl),
-                  Text(
-                    'Tag Actions',
-                    style: AppTextStyles.heading2,
-                  ),
+                  Text('Tag Actions', style: AppTextStyles.heading2),
                   const SizedBox(height: AppSpacing.md),
                   OutlinedButton.icon(
                     onPressed: _renameTag,

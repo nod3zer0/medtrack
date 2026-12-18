@@ -20,15 +20,12 @@ class AdherenceRateCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            rate,
-            style: AppTextStyles.adherenceRate
-          ),
+          Text(rate, style: AppTextStyles.adherenceRate),
           const SizedBox(height: AppSpacing.sm),
           Text(
             'Adherence rate over ($period)',
             style: TextStyle(color: Colors.white),
-            ),
+          ),
         ],
       ),
     );

@@ -38,9 +38,21 @@ class ProfileContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final adherence30d = calculateAdherence(events, MedAdherence.days30, medications);
-    final thisWeekStats = formatAdherence(events, MedAdherence.days7, medications);
-    final thisMonthStats = formatAdherence(events, MedAdherence.days30, medications);
+    final adherence30d = calculateAdherence(
+      events,
+      MedAdherence.days30,
+      medications,
+    );
+    final thisWeekStats = formatAdherence(
+      events,
+      MedAdherence.days7,
+      medications,
+    );
+    final thisMonthStats = formatAdherence(
+      events,
+      MedAdherence.days30,
+      medications,
+    );
     final streak = calculateStreak(events, medications);
 
     return CustomScrollView(

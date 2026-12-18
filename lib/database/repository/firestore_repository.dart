@@ -41,8 +41,7 @@ class FirestoreRepository<T extends IEntity> implements Repository<T> {
   Future<void> delete(String id) async => ref.doc(id).delete();
 
   @override
-  Stream<T?> observe(String id) =>
-      ref.doc(id).snapshots().map((s) => s.data());
+  Stream<T?> observe(String id) => ref.doc(id).snapshots().map((s) => s.data());
 
   @override
   Stream<List<T>> observeAll() =>

@@ -15,7 +15,8 @@ class DoseEventUpdateService {
   ) async {
     final userId = _authService.user?.uid;
 
-    final futureEventsForMedication = await _doseEventService.getUpcomingUserDoseEventsForMedication(userId!, updatedMedication.id);
+    final futureEventsForMedication = await _doseEventService
+        .getUpcomingUserDoseEventsForMedication(userId!, updatedMedication.id);
     _doseEventService.deleteListOfDoseEvents(futureEventsForMedication);
 
     await _creationService.createDoseEventsForMedication(updatedMedication);

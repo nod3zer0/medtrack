@@ -7,10 +7,8 @@ class ActiveChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg =
-        isActive ? const Color(0xFFD4EDDA) : const Color(0xFFFFF3CD);
-    final fg =
-        isActive ? const Color(0xFF155724) : const Color(0xFF856404);
+    final bg = isActive ? const Color(0xFFD4EDDA) : const Color(0xFFFFF3CD);
+    final fg = isActive ? const Color(0xFF155724) : const Color(0xFF856404);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -19,11 +17,7 @@ class ActiveChip extends StatelessWidget {
       ),
       child: Text(
         isActive ? 'Active' : 'Paused',
-        style: TextStyle(
-          fontWeight: FontWeight.w700,
-          color: fg,
-          fontSize: 12,
-        ),
+        style: TextStyle(fontWeight: FontWeight.w700, color: fg, fontSize: 12),
       ),
     );
   }

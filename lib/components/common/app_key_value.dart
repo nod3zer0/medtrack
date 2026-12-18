@@ -5,11 +5,7 @@ class AppKeyValueColumn extends StatelessWidget {
   final String title;
   final List<(String, String)> rows;
 
-  const AppKeyValueColumn({
-    super.key,
-    required this.title,
-    required this.rows,
-  });
+  const AppKeyValueColumn({super.key, required this.title, required this.rows});
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +15,7 @@ class AppKeyValueColumn extends StatelessWidget {
         Text(title, style: AppTextStyles.heading3),
         const SizedBox(height: AppSpacing.sm),
         ...rows.map(
-              (r) => Padding(
+          (r) => Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),
             child: AppKeyValueRow(k: r.$1, v: r.$2),
           ),

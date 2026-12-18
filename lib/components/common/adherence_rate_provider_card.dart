@@ -35,7 +35,11 @@ class AdherenceRateProviderCard extends StatelessWidget {
         return HandlingStreamBuilder<List<DoseEvent>>(
           stream: _doseEventDbService.observeUserDoseEvents(userId),
           builder: (events) {
-            final adherence = calculateAdherence(events, periodInDays, medications);
+            final adherence = calculateAdherence(
+              events,
+              periodInDays,
+              medications,
+            );
             return AdherenceRateCard(
               rate: '${adherence.toStringAsFixed(0)}%',
               period: '$periodInDays days',

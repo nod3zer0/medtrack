@@ -58,7 +58,10 @@ class _NfcTagsPageState extends State<NfcTagsPage> {
   }
 
   Future<void> _deleteTag(NfcTag tag) async {
-    final confirmed = await NfcTagDialogs.showDeleteTagDialog(context, tag.name);
+    final confirmed = await NfcTagDialogs.showDeleteTagDialog(
+      context,
+      tag.name,
+    );
 
     if (confirmed) {
       try {
@@ -123,7 +126,9 @@ class _NfcTagsPageState extends State<NfcTagsPage> {
 
     try {
       final medications = await _medicationService.getUserMedications(userId);
-      final assigned = medications.where((med) => med.nfcTagIds.contains(tag.id)).toList();
+      final assigned = medications
+          .where((med) => med.nfcTagIds.contains(tag.id))
+          .toList();
       final count = assigned.length;
 
       debugPrint('=== Medication Count for ${tag.name} ===');
@@ -168,33 +173,33 @@ class _NfcTagsPageState extends State<NfcTagsPage> {
             SliverPadding(
               padding: const EdgeInsets.all(AppSpacing.lg),
               sliver: SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final tag = _tags[index];
-                    return FutureBuilder<int>(
-                      key: ValueKey('${tag.id}_$_refreshKey'),
-                      future: _getMedicationCount(tag),
-                      builder: (context, snapshot) {
-                        final medCount = snapshot.data ?? 0;
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                          child: NfcTagCard(
-                            tag: tag,
-                            subtitle: 'Tag ID: ${tag.tagId}\n$medCount medication${medCount != 1 ? 's' : ''}',
-                            showChevron: false,
-                            trailing: PopupMenuButton<String>(
-                              icon: const Icon(Icons.more_vert),
-                              onSelected: (value) {
-                                if (value == 'manage') {
-                                  _manageMedications(tag);
-                                } else if (value == 'rename') {
-                                  _renameTag(tag);
-                                } else if (value == 'delete') {
-                                  _deleteTag(tag);
-                                }
-                              },
-                              itemBuilder: (context) {
-                                return [
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final tag = _tags[index];
+                  return FutureBuilder<int>(
+                    key: ValueKey('${tag.id}_$_refreshKey'),
+                    future: _getMedicationCount(tag),
+                    builder: (context, snapshot) {
+                      final medCount = snapshot.data ?? 0;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                        child: NfcTagCard(
+                          tag: tag,
+                          subtitle:
+                              'Tag ID: ${tag.tagId}\n$medCount medication${medCount != 1 ? 's' : ''}',
+                          showChevron: false,
+                          trailing: PopupMenuButton<String>(
+                            icon: const Icon(Icons.more_vert),
+                            onSelected: (value) {
+                              if (value == 'manage') {
+                                _manageMedications(tag);
+                              } else if (value == 'rename') {
+                                _renameTag(tag);
+                              } else if (value == 'delete') {
+                                _deleteTag(tag);
+                              }
+                            },
+                            itemBuilder: (context) {
+                              return [
                                 const PopupMenuItem(
                                   value: 'manage',
                                   child: Row(
@@ -219,22 +224,29 @@ class _NfcTagsPageState extends State<NfcTagsPage> {
                                   value: 'delete',
                                   child: Row(
                                     children: [
-                                      Icon(Icons.delete, size: 20, color: AppColors.danger),
+                                      Icon(
+                                        Icons.delete,
+                                        size: 20,
+                                        color: AppColors.danger,
+                                      ),
                                       SizedBox(width: 12),
-                                      Text('Delete', style: TextStyle(color: AppColors.danger)),
+                                      Text(
+                                        'Delete',
+                                        style: TextStyle(
+                                          color: AppColors.danger,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
                               ];
-                              },
-                            ),
+                            },
                           ),
-                        );
-                      },
-                    );
-                  },
-                  childCount: _tags.length,
-                ),
+                        ),
+                      );
+                    },
+                  );
+                }, childCount: _tags.length),
               ),
             ),
         ],

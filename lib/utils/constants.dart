@@ -135,7 +135,6 @@ class MedAdherence {
 }
 
 class MedicationConstants {
-
   static const doseReminderAdvanceMinutes = 15;
   static const doseLateThresholdMinutes = 15;
   static const maxDosesPerDay = 24;

@@ -80,8 +80,6 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
     }
   }
 
-
-
   Future<void> _loadNfcTags() async {
     final userId = _authService.user?.uid;
     if (userId == null) return;
@@ -108,7 +106,11 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
     if (!isAvailable) {
       setState(() => _isScanning = false);
       if (mounted) {
-        showSnackBar(context, 'NFC not available', backgroundColor: AppColors.danger);
+        showSnackBar(
+          context,
+          'NFC not available',
+          backgroundColor: AppColors.danger,
+        );
       }
       return;
     }
@@ -306,7 +308,11 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
     if (userId == null) {
       await nfcService.stopListening();
       if (mounted) {
-        showSnackBar(context, 'User not authenticated', backgroundColor: AppColors.danger);
+        showSnackBar(
+          context,
+          'User not authenticated',
+          backgroundColor: AppColors.danger,
+        );
       }
       return;
     }
@@ -330,16 +336,13 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
       showSnackBar(
         context,
         _selectedNfcTagIds.contains(existingTag.id)
-          ? 'Selected tag: ${existingTag.name}'
-          : 'Deselected tag: ${existingTag.name}',
+            ? 'Selected tag: ${existingTag.name}'
+            : 'Deselected tag: ${existingTag.name}',
         backgroundColor: AppColors.success,
       );
     } else {
       // New tag - show naming dialog
-      final newTag = await NfcTagDialogs.showNameNewTagDialog(
-        context,
-        tagId,
-      );
+      final newTag = await NfcTagDialogs.showNameNewTagDialog(context, tagId);
 
       if (newTag != null) {
         setState(() {
@@ -348,7 +351,11 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
         await _loadNfcTags();
 
         if (mounted) {
-          showSnackBar(context, 'Tag registered!', backgroundColor: AppColors.success);
+          showSnackBar(
+            context,
+            'Tag registered!',
+            backgroundColor: AppColors.success,
+          );
         }
       }
     }
@@ -357,10 +364,11 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
     await nfcService.stopListening();
   }
 
-
-
   Future<void> _confirmDeleteTag(BuildContext modalContext, NfcTag tag) async {
-    final confirmed = await NfcTagDialogs.showDeleteTagDialog(context, tag.name);
+    final confirmed = await NfcTagDialogs.showDeleteTagDialog(
+      context,
+      tag.name,
+    );
 
     if (confirmed) {
       try {
@@ -402,18 +410,19 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-              Text('Select NFC Tags', style: AppTextStyles.heading2),
-              const SizedBox(height: AppSpacing.md),
-              if (_availableTags.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.all(AppSpacing.lg),
-                  child: Text(
-                    'No NFC tags.\nScan a new one below.',
-                    textAlign: TextAlign.center,
-                  ),
-                )
-              else
-                ...(_availableTags.map((tag) => Row(
+                Text('Select NFC Tags', style: AppTextStyles.heading2),
+                const SizedBox(height: AppSpacing.md),
+                if (_availableTags.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(AppSpacing.lg),
+                    child: Text(
+                      'No NFC tags.\nScan a new one below.',
+                      textAlign: TextAlign.center,
+                    ),
+                  )
+                else
+                  ...(_availableTags.map(
+                    (tag) => Row(
                       children: [
                         Expanded(
                           child: CheckboxListTile(
@@ -444,29 +453,33 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
                           ),
                         ),
                         IconButton(
-                          icon: Icon(Icons.delete_outline, color: AppColors.danger),
+                          icon: Icon(
+                            Icons.delete_outline,
+                            color: AppColors.danger,
+                          ),
                           onPressed: () => _confirmDeleteTag(ctx, tag),
                         ),
                       ],
-                    ))),
-              const Divider(),
-              OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.of(ctx).pop();
-                  _scanNewNfcTag();
-                },
-                icon: const Icon(Icons.nfc),
-                label: const Text('Scan New NFC Tag'),
-              ),
-              if (_selectedNfcTagIds.isNotEmpty)
-                TextButton(
+                    ),
+                  )),
+                const Divider(),
+                OutlinedButton.icon(
                   onPressed: () {
-                    setSheetState(() => _selectedNfcTagIds.clear());
-                    setState(() {});
                     Navigator.of(ctx).pop();
+                    _scanNewNfcTag();
                   },
-                  child: const Text('Clear All Tags'),
+                  icon: const Icon(Icons.nfc),
+                  label: const Text('Scan New NFC Tag'),
                 ),
+                if (_selectedNfcTagIds.isNotEmpty)
+                  TextButton(
+                    onPressed: () {
+                      setSheetState(() => _selectedNfcTagIds.clear());
+                      setState(() {});
+                      Navigator.of(ctx).pop();
+                    },
+                    child: const Text('Clear All Tags'),
+                  ),
               ],
             ),
           ),

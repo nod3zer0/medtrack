@@ -5,6 +5,8 @@ import 'package:uuid/uuid.dart';
 
 part 'dose_event.g.dart';
 
+const _keepTakenAt = Object();
+
 @JsonSerializable()
 class DoseEvent implements IEntity {
   @override
@@ -41,7 +43,7 @@ class DoseEvent implements IEntity {
     String? userId,
     String? medicationId,
     DateTime? scheduledAt,
-    DateTime? takenAt,
+    Object? takenAt = _keepTakenAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -50,7 +52,9 @@ class DoseEvent implements IEntity {
       userId: userId ?? this.userId,
       medicationId: medicationId ?? this.medicationId,
       scheduledAt: scheduledAt ?? this.scheduledAt,
-      takenAt: takenAt ?? this.takenAt,
+      takenAt: identical(takenAt, _keepTakenAt)
+          ? this.takenAt
+          : takenAt as DateTime?,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -62,11 +66,19 @@ bool isTaken(DoseEvent event) => event.takenAt != null;
 bool isMissed(DoseEvent event, [DateTime? now]) {
   now ??= DateTime.now();
   return event.takenAt == null &&
-         now.isAfter(event.scheduledAt.add(const Duration(minutes: MedicationConstants.doseLateThresholdMinutes)));
+      now.isAfter(
+        event.scheduledAt.add(
+          const Duration(minutes: MedicationConstants.doseLateThresholdMinutes),
+        ),
+      );
 }
 
 bool isUpcoming(DoseEvent event, [DateTime? now]) {
   now ??= DateTime.now();
   return event.takenAt == null &&
-         now.isBefore(event.scheduledAt.add(const Duration(minutes: MedicationConstants.doseLateThresholdMinutes)));
+      now.isBefore(
+        event.scheduledAt.add(
+          const Duration(minutes: MedicationConstants.doseLateThresholdMinutes),
+        ),
+      );
 }

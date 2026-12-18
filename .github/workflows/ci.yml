@@ -34,3 +34,9 @@ jobs:
 
       - name: Run tests
         run: flutter test
+
+      - name: Build demo web
+        run: flutter build web --target=lib/main_demo.dart
+
+      - name: Build production web
+        run: flutter build web
